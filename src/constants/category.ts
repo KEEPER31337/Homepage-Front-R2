@@ -127,6 +127,11 @@ const CATEGORIES: Category[] = [
         name: '게임',
         path: 'game',
       },
+      {
+        id: 503,
+        name: '위키',
+        path: 'wiki',
+      },
     ],
   },
   /* {
