@@ -1,14 +1,11 @@
-import React, { useRef, useState, type DragEvent } from 'react';
+import React, { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { CircularProgress, Tab, Tabs, useMediaQuery, useTheme } from '@mui/material';
 import { KEEPER_COLOR } from '@constants/keeperTheme';
 import FormatToolbar from './FormatToolbar';
 import EditorPreview from './EditorPreview';
-import EditorTextarea from './EditorTextarea';
-import { applyFormat, type Format } from './formatting';
-import { useEditorHistory } from './history/useEditorHistory';
-import { useEditorImageHandle } from './images/useEditorImageHandle';
-import { readEditorState } from './readEditorState';
+import { useEditor } from './useEditor';
+import { useFileDrop } from './useFileDrop';
 
 export interface ContentEditorProps {
   value: string;
@@ -24,9 +21,6 @@ type MobileTab = 'edit' | 'preview';
 const DEFAULT_DESKTOP_HEIGHT = 'clamp(520px, 65vh, 680px)';
 const DEFAULT_MOBILE_HEIGHT = 'clamp(420px, 60vh, 560px)';
 
-/** 편집기 내부 텍스트 드래그를 제외하고 외부 파일 드래그에만 반응하도록 확인 조건 */
-const hasFilesInDrag = (event: DragEvent) => Array.from(event.dataTransfer.types).includes('Files');
-
 const ContentEditor = ({
   value,
   onChange,
@@ -39,73 +33,9 @@ const ContentEditor = ({
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const [mobileTab, setMobileTab] = useState<MobileTab>('edit');
-  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
-
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const previewRef = useRef<HTMLDivElement | null>(null);
-  const dragDepthRef = useRef(0);
-
-  const { commitEdit } = useEditorHistory({ textareaRef, onChange });
-
-  /**
-   * 이미지 업로드는 아래 3가지 이벤트가 모두 handleImages(files)로 합류함.
-   * 1. 툴바 파일 선택: FormatToolbar의 onImageSelect에서 선택한 File 배열을 전달
-   * 2. 클립보드 붙여넣기: EditorTextarea의 onPaste에서 클립보드에 이미지가 있을 때만 기본 붙여넣기를 막고 전달
-   * 3. 드래그 앤 드롭: 편집 영역의 handleDrop에서 드롭된 File 배열을 전달
-   *
-   * 업로드 중(isUploading)에는 툴바와 textarea를 비활성화하고 로딩 오버레이로 덮음.
-   */
-  const { isUploading, handleImages } = useEditorImageHandle({ textareaRef, commitEdit });
-
-  const handleFormat = (format: Format) => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
-
-    commitEdit(applyFormat(readEditorState(textarea), format));
-    textarea.focus({ preventScroll: true });
-  };
-
-  /**
-   * 파일이 편집 영역 위로 들어오면 드롭 오버레이를 띄웁니다.
-   * 자식 요소 경계를 지날 때마다 dragenter/dragleave가 쌍으로 발생하므로 진입 깊이를 누적합니다.
-   */
-  const handleDragEnter = (event: DragEvent<HTMLElement>) => {
-    if (!hasFilesInDrag(event)) return;
-    event.preventDefault();
-    if (isUploading) return;
-    dragDepthRef.current += 1;
-    setIsDraggingFiles(true);
-  };
-
-  /** 브라우저가 파일 드롭을 허용하도록 하고, 파일을 새 탭으로 여는 기본 동작을 막습니다. */
-  const handleDragOver = (event: DragEvent<HTMLElement>) => {
-    if (!hasFilesInDrag(event)) return;
-    event.preventDefault();
-    event.dataTransfer.dropEffect = isUploading ? 'none' : 'copy';
-  };
-
-  /** 자식 요소를 포함해 파일이 편집 영역을 완전히 벗어났을 때(dragDepthRef === 0)만 드롭 오버레이를 닫습니다. */
-  const handleDragLeave = (event: DragEvent<HTMLElement>) => {
-    if (!hasFilesInDrag(event)) return;
-    event.preventDefault();
-    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
-    if (dragDepthRef.current === 0) {
-      setIsDraggingFiles(false);
-    }
-  };
-
-  /** 드롭된 파일이 브라우저에서 바로 열리지 않게 막고, 오버레이를 닫은 뒤 파일 목록을 handleImages로 넘깁니다. */
-  const handleDrop = (event: DragEvent<HTMLElement>) => {
-    if (!hasFilesInDrag(event)) return;
-    event.preventDefault();
-    dragDepthRef.current = 0;
-    setIsDraggingFiles(false);
-
-    const files = Array.from(event.dataTransfer.files);
-    if (files.length > 0) {
-      handleImages(files);
-    }
-  };
+  const { textareaRef, textareaProps, format, insertImages, isUploading } = useEditor(value, onChange);
+  const { isDraggingFiles, dropProps } = useFileDrop(insertImages, isUploading);
 
   const syncPreviewScroll = (scrollTop: number, scrollHeight: number, clientHeight: number) => {
     const preview = previewRef.current;
@@ -148,23 +78,23 @@ const ContentEditor = ({
           } ${showEditorPane ? 'flex' : 'hidden'}`}
           aria-label="마크다운 편집기"
         >
-          <FormatToolbar onFormat={handleFormat} onImageSelect={handleImages} disabled={isUploading} />
-          <div
-            className="relative flex min-h-0 flex-1 flex-col"
-            onDragEnter={handleDragEnter}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-          >
-            <EditorTextarea
-              value={value}
+          <FormatToolbar onFormat={format} onImageSelect={insertImages} disabled={isUploading} />
+          <div className="relative flex min-h-0 flex-1 flex-col" {...dropProps}>
+            <textarea
+              ref={textareaRef}
+              {...textareaProps}
+              className="min-h-0 w-full flex-1 resize-none border-0 bg-mainBlack px-5 py-4 font-mono text-sm leading-[1.7] text-zinc-100 outline-none [tab-size:2] placeholder:text-zinc-500"
+              spellCheck={false}
+              aria-label="마크다운 본문 입력"
               placeholder={placeholder}
-              disabled={isUploading}
-              textareaRef={textareaRef}
-              onChange={onChange}
-              onCommitEdit={commitEdit}
-              onPasteImages={handleImages}
-              onScroll={isMobile ? undefined : syncPreviewScroll}
+              onScroll={
+                isMobile
+                  ? undefined
+                  : (event) => {
+                      const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+                      syncPreviewScroll(scrollTop, scrollHeight, clientHeight);
+                    }
+              }
             />
             {isDraggingFiles && (
               <div

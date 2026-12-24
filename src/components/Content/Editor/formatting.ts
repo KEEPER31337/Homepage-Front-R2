@@ -1,12 +1,6 @@
-export interface EditorState {
-  value: string;
-  selectionStart: number;
-  selectionEnd: number;
-}
+import type { EditorCommand, EditorState } from './editor';
 
 export type HeadingLevel = 1 | 2 | 3 | 4;
-
-type Command = (state: EditorState) => EditorState;
 
 const COMMANDS = {
   heading1: (state) => toggleHeading(state, 1),
@@ -19,7 +13,7 @@ const COMMANDS = {
   blockquote: toggleBlockquote,
   link: insertLink,
   'code-block': insertCodeBlock,
-} satisfies Record<string, Command>;
+} satisfies Record<string, EditorCommand>;
 
 export type Format = keyof typeof COMMANDS;
 

@@ -1,11 +1,4 @@
-export type SelectionDirection = 'forward' | 'backward' | 'none';
-
-export interface EditorSnapshot {
-  value: string;
-  selectionStart: number;
-  selectionEnd: number;
-  selectionDirection: SelectionDirection;
-}
+import type { EditorSnapshot } from '../editor';
 
 interface HistoryStep {
   before: EditorSnapshot;

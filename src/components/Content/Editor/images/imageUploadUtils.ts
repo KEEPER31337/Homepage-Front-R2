@@ -1,16 +1,3 @@
-export interface UploadedImage {
-  url: string;
-  alt?: string;
-}
-
-export type ImageUploader = (file: File) => Promise<UploadedImage>;
-
-export interface TextRange {
-  value: string;
-  selectionStart: number;
-  selectionEnd: number;
-}
-
 export function isImageFile(file: File): boolean {
   return file.type.startsWith('image/');
 }
@@ -46,18 +33,4 @@ export function formatMarkdownImage(url: string, alt?: string): string {
       .trim() || 'image';
   const safeUrl = /[\s()]/.test(url) ? `<${url}>` : url;
   return `![${safeAlt}](${safeUrl})`;
-}
-
-export function insertBlockAtSelection({ value, selectionStart, selectionEnd }: TextRange, block: string) {
-  const prefix = selectionStart > 0 && value[selectionStart - 1] !== '\n' ? '\n' : '';
-  const suffix = selectionEnd < value.length && value[selectionEnd] !== '\n' ? '\n' : '';
-  const inserted = `${prefix}${block}${suffix}`;
-  const nextValue = value.slice(0, selectionStart) + inserted + value.slice(selectionEnd);
-  const caret = selectionStart + prefix.length + block.length;
-
-  return {
-    value: nextValue,
-    selectionStart: caret,
-    selectionEnd: caret,
-  };
 }

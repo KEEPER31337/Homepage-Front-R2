@@ -1,15 +1,16 @@
-import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ChangeEvent, type ClipboardEvent } from 'react';
 import { flushSync } from 'react-dom';
-import type { EditorState } from '../formatting';
-import { readEditorState } from '../readEditorState';
-import { createEditorHistory, type EditorSnapshot } from './editorHistory';
+import { indent, insertBlock } from './commands';
+import { readEditorState, type EditorCommand, type EditorSnapshot } from './editor';
+import { applyFormat, type Format } from './formatting';
+import { createEditorHistory } from './history/editorHistory';
+import { extractPastedImages } from './images/imageUploadUtils';
+import { useImageUpload } from './images/useImageUpload';
 
-interface UseEditorHistoryOptions {
-  textareaRef: RefObject<HTMLTextAreaElement | null>;
-  onChange: (value: string) => void;
-}
-
-export function useEditorHistory({ textareaRef, onChange }: UseEditorHistoryOptions) {
+export function useEditor(value: string, onChange: (value: string) => void) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const uploadImages = useImageUpload();
+  const [isUploading, setIsUploading] = useState(false);
   const [history] = useState(createEditorHistory);
   // 다음 편집이 일어나기 직전의 스냅샷
   const lastStateRef = useRef<EditorSnapshot | null>(null);
@@ -23,14 +24,49 @@ export function useEditorHistory({ textareaRef, onChange }: UseEditorHistoryOpti
     lastStateRef.current = snapshot;
   };
 
-  const commitEdit = (next: EditorState) => {
+  const execute = (command: EditorCommand) => {
     const textarea = textareaRef.current;
     if (!textarea) return;
 
     const before = readEditorState(textarea);
-    const after: EditorSnapshot = { ...next, selectionDirection: 'none' };
+    const after: EditorSnapshot = { ...command(before), selectionDirection: 'none' };
     history.push(before, after);
     applySnapshot(after);
+  };
+
+  const format = (type: Format) => {
+    execute((state) => applyFormat(state, type));
+    textareaRef.current?.focus({ preventScroll: true });
+  };
+
+  const insertImages = async (files: File[]) => {
+    if (isUploading) return;
+    const pending = uploadImages(files);
+    if (!pending) return;
+
+    setIsUploading(true);
+    let markdown;
+    try {
+      markdown = await pending;
+    } finally {
+      // disabled 상태를 먼저 해제해야 포커스를 복원할 수 있다.
+      if (textareaRef.current) flushSync(() => setIsUploading(false));
+    }
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    if (markdown) execute(insertBlock(markdown));
+
+    // 업로드 도중 다른 입력으로 이동한 경우 포커스를 유지한다.
+    if (!document.activeElement || document.activeElement === document.body) {
+      textarea.focus({ preventScroll: true });
+    }
+  };
+
+  const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    const images = extractPastedImages(event.clipboardData);
+    if (!images.length) return;
+    event.preventDefault();
+    void insertImages(images);
   };
 
   const undo = () => {
@@ -74,7 +110,13 @@ export function useEditorHistory({ textareaRef, onChange }: UseEditorHistoryOpti
   });
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (event.isComposing || event.altKey) return;
+    if (event.isComposing) return;
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      execute(indent);
+      return;
+    }
+    if (event.altKey) return;
 
     const key = event.key.toLowerCase();
     if ((event.metaKey || event.ctrlKey) && key === 'z') {
@@ -110,5 +152,16 @@ export function useEditorHistory({ textareaRef, onChange }: UseEditorHistoryOpti
     };
   }, [textareaRef]);
 
-  return { commitEdit };
+  return {
+    textareaRef,
+    format,
+    insertImages,
+    isUploading,
+    textareaProps: {
+      value,
+      disabled: isUploading,
+      onChange: (event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.currentTarget.value),
+      onPaste,
+    },
+  };
 }
