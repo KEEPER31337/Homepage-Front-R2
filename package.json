@@ -9,6 +9,8 @@
     "@mui/material": "^5.18.0",
     "@mui/x-date-pickers": "^8.27.0",
     "@nivo/calendar": "^0.99.0",
+    "@pierre/highlights": "^0.5.2",
+    "@pierre/words": "^0.3.0",
     "@rsbuild/plugin-svgr": "^1.2.2",
     "@tanstack/react-query": "^5.101.2",
     "@testing-library/dom": "^10.4.1",

@@ -41,20 +41,29 @@ const useUploadPostMutation = () => {
   return useMutation({ mutationFn: fetcher });
 };
 
+interface UploadPostImageResponse {
+  fileName: string;
+  filePath: string;
+}
+
+const UPLOAD_POST_IMAGE_TIMEOUT_MS = 30 * 1000;
+
 const useUploadPostImageMutation = () => {
   const fetcher = async ({ file }: { file: Blob }) => {
     const formData = new FormData();
     formData.append('file', file);
 
-    const { data } = await axios.post('/posts/files', formData, {
+    const { data } = await axios.post<UploadPostImageResponse>('/posts/files', formData, {
       headers: {
         'content-type': 'multipart/form-data',
       },
+      timeout: UPLOAD_POST_IMAGE_TIMEOUT_MS,
     });
     return data;
   };
 
-  return useMutation({ mutationFn: fetcher });
+  // 기본값('online')은 오프라인일 때 요청을 보내지 않고 대기해 timeout이 걸리지 않으므로, 바로 실패하도록 항상 요청
+  return useMutation({ mutationFn: fetcher, networkMode: 'always' });
 };
 
 const useGetPostListQuery = ({ categoryId, searchType, search, page, size }: BoardSearch) => {
