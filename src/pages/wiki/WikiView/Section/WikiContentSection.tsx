@@ -1,6 +1,6 @@
 import React from 'react';
 import { Typography } from '@mui/material';
-import StandardViewer from '@components/Viewer/StandardViewer';
+import ContentViewer from '@components/Content/Viewer/ContentViewer';
 
 interface WikiContentSectionProps {
   content: string;
@@ -14,7 +14,7 @@ const WikiContentSection = ({ content }: WikiContentSectionProps) => {
       {isEmpty ? (
         <Typography className="text-subGray">내용이 없습니다.</Typography>
       ) : (
-        <StandardViewer className="min-h-[380px]" content={content} />
+        <ContentViewer className="min-h-[380px]" content={content} />
       )}
     </div>
   );

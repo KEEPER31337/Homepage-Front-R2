@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Stack, Typography } from '@mui/material';
@@ -15,8 +15,7 @@ import { COMMON } from '@constants/helperText';
 import { useMeQuery } from '@api/meApi';
 import { categoryNameToId } from '@utils/converter';
 import OutlinedButton from '@components/Button/OutlinedButton';
-import StandardEditor from '@components/Editor/StandardEditor';
-import type { StandardEditorHandle } from '@components/Editor/StandardEditor';
+import ContentEditor from '@components/Content/Editor/ContentEditor';
 import StandardInput from '@components/Input/StandardInput';
 import PageTitle from '@components/Typography/PageTitle';
 import FileUploader from '@components/Uploader/FileUploader';
@@ -28,19 +27,14 @@ const POST_TITLE_MAX_LENGTH = 50;
 interface BoardWriteFormProps {
   categoryName: string;
   categoryId: number;
+  editMode: {
+    postId: number;
+    post: PostInfo;
+    password: string;
+  } | null;
 }
 
-const BoardWriteForm = ({ categoryName, categoryId }: BoardWriteFormProps) => {
-  const {
-    state: editMode,
-  }: {
-    state: {
-      postId: number;
-      post: PostInfo;
-      password: string;
-    } | null;
-  } = useLocation();
-
+const BoardWriteForm = ({ categoryName, categoryId, editMode }: BoardWriteFormProps) => {
   const [postSettingInfo, setPostSettingInfo] = useState<UploadPostSettings>(() =>
     editMode
       ? {
@@ -62,11 +56,11 @@ const BoardWriteForm = ({ categoryName, categoryId }: BoardWriteFormProps) => {
   const [fileIdsToDelete, setFileIdsToDelete] = useState<number[]>([]);
   const [settingModalOpen, setSettingModalOpen] = useState(false);
 
-  const [hasContent, setHasContent] = useState(Boolean(editMode?.post.content?.trim()));
-  const [contentErrMsg, setContentErrMsg] = useState('');
+  const [content, setContent] = useState(editMode?.post.content ?? '');
+  const [isContentTouched, setIsContentTouched] = useState(false);
+  const hasContent = Boolean(content.trim());
 
   const { data: userInfo } = useMeQuery();
-  const editorRef = useRef<StandardEditorHandle | null>(null);
   const navigate = useNavigate();
   const { mutate: uploadPostMutation } = useUploadPostMutation();
   const { mutate: editPost } = useEditPostMutation();
@@ -82,20 +76,12 @@ const BoardWriteForm = ({ categoryName, categoryId }: BoardWriteFormProps) => {
   const { data: filesInfo } = useGetPostFilesQuery(editMode?.postId ?? -1, Boolean(editMode), editMode?.password);
   const existingFiles = (filesInfo ?? []).filter(({ fileId }) => !fileIdsToDelete.includes(fileId));
 
-  const handleEditorChange = () => {
-    const content = editorRef.current?.getInstance().getMarkdown();
-
-    if (!content?.trim()) {
-      setHasContent(false);
-      setContentErrMsg(COMMON.error.required);
-      return;
-    }
-    setHasContent(true);
+  const handleEditorChange = (nextContent: string) => {
+    setContent(nextContent);
+    setIsContentTouched(true);
   };
 
   const handleUploadButonClick = () => {
-    const content = editorRef.current?.getInstance().getMarkdown() || '';
-
     if (editMode) {
       editPost(
         {
@@ -194,14 +180,9 @@ const BoardWriteForm = ({ categoryName, categoryId }: BoardWriteFormProps) => {
         </Stack>
       </div>
       <div>
-        <StandardEditor
-          height="470px"
-          initialValue={editMode?.post.content}
-          forwardedRef={editorRef}
-          onChange={handleEditorChange}
-        />
+        <ContentEditor value={content} onChange={handleEditorChange} />
         <Typography variant="small" className="text-subRed">
-          {!hasContent && contentErrMsg}
+          {isContentTouched && !hasContent && COMMON.error.required}
         </Typography>
       </div>
       <Typography fontWeight="semibold" className="!mb-2 !mt-5">
@@ -241,11 +222,19 @@ const BoardWriteForm = ({ categoryName, categoryId }: BoardWriteFormProps) => {
 
 const BoardWrite = () => {
   const { categoryName } = useParams();
+  const { state: editMode }: { state: BoardWriteFormProps['editMode'] } = useLocation();
 
   const categoryId = categoryName ? categoryNameToId(categoryName) : null;
   if (!categoryName || !categoryId) return <NotFound from="Board" />;
 
-  return <BoardWriteForm categoryName={categoryName} categoryId={categoryId} />;
+  return (
+    <BoardWriteForm
+      key={`${categoryId}:${editMode?.postId ?? 'new'}`}
+      categoryName={categoryName}
+      categoryId={categoryId}
+      editMode={editMode}
+    />
+  );
 };
 
 export default BoardWrite;

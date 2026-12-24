@@ -10,8 +10,8 @@ import {
 } from '@api/postApi';
 import FilledButton from '@components/Button/FilledButton';
 import OutlinedButton from '@components/Button/OutlinedButton';
+import ContentViewer from '@components/Content/Viewer/ContentViewer';
 import FileViewer from '@components/Viewer/FileViewer';
-import StandardViewer from '@components/Viewer/StandardViewer';
 
 interface PostSectionProps {
   postId: number;
@@ -48,7 +48,7 @@ const PostSection = ({ postId, post, canOpenFiles }: PostSectionProps) => {
 
   return (
     <div className="min-h-[500px] bg-middleBlack px-6 pb-8 pt-3 sm:px-14 sm:py-10">
-      <StandardViewer className="mb-4 min-h-[380px]" content={post.content} />
+      <ContentViewer className="mb-4 min-h-[380px]" content={post.content} />
       {post.fileCount > 0 && (
         <>
           <Button

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -18,8 +18,7 @@ import { COMMON } from '@constants/helperText';
 import { WIKI_LIMITS } from '@constants/wiki';
 import OutlinedButton from '@components/Button/OutlinedButton';
 import TextButton from '@components/Button/TextButton';
-import StandardEditor from '@components/Editor/StandardEditor';
-import type { StandardEditorHandle } from '@components/Editor/StandardEditor';
+import ContentEditor from '@components/Content/Editor/ContentEditor';
 import StandardInput from '@components/Input/StandardInput';
 import PageTitle from '@components/Typography/PageTitle';
 import NotFound from '@pages/NotFound/NotFound';
@@ -73,6 +72,7 @@ interface WikiEditBase {
   docId: number;
   revisionNo: number;
   title: string;
+  content: string;
   /** 문서에 지금 붙어 있는 태그. 태그는 리비전과 따로 저장되어 revisionNo와 무관합니다. */
   tags: WikiTag[];
 }
@@ -81,8 +81,7 @@ interface WikiEditBase {
 type WikiConflictStep = 'none' | 'syncing' | 'notified';
 
 interface WikiWriteFormProps {
-  /** 편집할 문서. 없으면 새 문서 작성.
-    StandardEditor는 initialValue가 바뀌면 에디터를 다시 만들어 작성 중인 본문이 사라지므로, 마운트 이후에는 바뀌지 않는 값을 넘겨야 합니다. */
+  /** 편집할 문서. 없으면 새 문서 작성. */
   initialDoc?: WikiDocument;
 }
 
@@ -93,22 +92,20 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
           docId: initialDoc.docId,
           revisionNo: initialDoc.revisionNo,
           title: initialDoc.title,
+          content: initialDoc.content,
           tags: initialDoc.tags,
         }
       : null,
   );
-  const baseContentRef = useRef(initialDoc?.content ?? '');
 
-  const [contentErrMsg, setContentErrMsg] = useState(() => getContentErrMsg(initialDoc?.content ?? ''));
+  const [content, setContent] = useState(initialDoc?.content ?? '');
   /* NOTE 새 문서는 처음부터 본문이 비어 있으므로, 본문을 건드리기 전에는 오류 문구를 보여주지 않습니다. */
   const [isContentTouched, setIsContentTouched] = useState(false);
-  const [isContentChanged, setIsContentChanged] = useState(false);
   const [conflictStep, setConflictStep] = useState<WikiConflictStep>('none');
   const [editSummary, setEditSummary] = useState('');
   const [tags, setTags] = useState<WikiTag[]>(initialDoc?.tags ?? []);
   const [editSummaryModalOpen, setEditSummaryModalOpen] = useState(false);
 
-  const editorRef = useRef<StandardEditorHandle | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { mutate: createWikiDoc, isPending: isCreating } = useCreateWikiDocMutation();
@@ -124,27 +121,15 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
   });
   const title = useWatch({ control, name: 'title' });
 
-  useEffect(() => {
-    /* NOTE 에디터가 본문을 정규화(줄바꿈, WYSIWYG 변환 등)해서 돌려줄 수 있으므로,
-      "변경 없음" 판정은 서버 원문이 아니라 에디터가 처음 돌려준 값을 기준으로 합니다. */
-    const content = editorRef.current?.getInstance().getMarkdown();
-    if (content !== undefined) baseContentRef.current = content;
-  }, []);
-
+  const contentErrMsg = getContentErrMsg(content);
   const isEditMode = editBase !== null;
-  const isDocChanged = !editBase || title.trim() !== editBase.title || isContentChanged;
+  const isDocChanged = !editBase || title.trim() !== editBase.title || content !== editBase.content;
   const isTagsChanged = !isSameTags(tags, editBase?.tags ?? []);
   const isSaving = isCreating || isUpdating || isUpdatingTags || conflictStep === 'syncing';
 
-  const handleEditorChange = () => {
-    const editor = editorRef.current?.getInstance();
-    if (!editor) return;
-
-    const content = editor.getMarkdown();
-
-    setContentErrMsg(getContentErrMsg(content));
+  const handleEditorChange = (nextContent: string) => {
+    setContent(nextContent);
     setIsContentTouched(true);
-    setIsContentChanged(content !== baseContentRef.current);
   };
 
   /* NOTE 409 응답에는 최신 리비전 번호가 없으므로 문서 상세를 다시 조회해 다음 저장의 기준 리비전으로 삼습니다.
@@ -155,11 +140,15 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
     queryClient
       .fetchQuery({ queryKey: wikiKeys.doc(docId), queryFn: () => getWikiDoc(docId), staleTime: 0 })
       .then((latest) => {
-        setEditBase({ docId, revisionNo: latest.revisionNo, title: latest.title, tags: latest.tags });
+        setEditBase({
+          docId,
+          revisionNo: latest.revisionNo,
+          title: latest.title,
+          content: latest.content,
+          tags: latest.tags,
+        });
         // 태그를 건드리지 않았다면 그 사이 다른 회원이 바꾼 태그를 따라가고, 건드렸다면 고른 태그를 그대로 둡니다.
         setTags((prevTags) => (isSameTags(prevTags, baseTags) ? latest.tags : prevTags));
-        baseContentRef.current = latest.content;
-        setIsContentChanged(editorRef.current?.getInstance().getMarkdown() !== latest.content);
       })
       .catch(() => {
         toast.error(WIKI_WRITE_MSG.latestFetchFail);
@@ -170,11 +159,7 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
   };
 
   const handleSaveButtonClick = () => {
-    const content = editorRef.current?.getInstance().getMarkdown() ?? '';
-    const errMsg = getContentErrMsg(content);
-
-    if (errMsg) {
-      setContentErrMsg(errMsg);
+    if (contentErrMsg) {
       setIsContentTouched(true);
       return;
     }
@@ -220,7 +205,7 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
     const trimmedEditSummary = editSummary.trim();
     const request = {
       title: getValues('title').trim(),
-      content: editorRef.current?.getInstance().getMarkdown() ?? '',
+      content,
       ...(trimmedEditSummary && { editSummary: trimmedEditSummary }),
     };
 
@@ -295,12 +280,7 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
         </Stack>
       </div>
       <div>
-        <StandardEditor
-          height="470px"
-          initialValue={initialDoc?.content}
-          forwardedRef={editorRef}
-          onChange={handleEditorChange}
-        />
+        <ContentEditor value={content} onChange={handleEditorChange} />
         <Typography variant="small" className="text-subRed">
           {isContentTouched && contentErrMsg}
         </Typography>
