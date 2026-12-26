@@ -80,7 +80,7 @@ const IMAGE_ICON_PATH =
 
 export interface FormatToolbarProps {
   onFormat: (format: Format) => void;
-  onImageSelect?: (files: File[]) => void;
+  onImageSelect: (files: File[]) => void;
   disabled?: boolean;
 }
 
@@ -92,7 +92,7 @@ const FormatToolbar = ({ onFormat, onImageSelect, disabled = false }: FormatTool
     // 같은 파일을 연속 선택해도 change 이벤트가 발생하도록 초기화
     event.target.value = '';
     if (files.length > 0) {
-      onImageSelect?.(files);
+      onImageSelect(files);
     }
   };
 
@@ -129,25 +129,21 @@ const FormatToolbar = ({ onFormat, onImageSelect, disabled = false }: FormatTool
       <span className="mx-1.5 h-5 w-px bg-[#34343d]" aria-hidden="true" />
       {BLOCK_BUTTONS.map(renderIconButton)}
 
-      {onImageSelect && (
-        <>
-          <ToolbarButton label="이미지 업로드" disabled={disabled} onClick={() => fileInputRef.current?.click()}>
-            <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">
-              <path d={IMAGE_ICON_PATH} />
-            </svg>
-          </ToolbarButton>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            multiple
-            className="hidden"
-            tabIndex={-1}
-            aria-hidden="true"
-            onChange={handleFileChange}
-          />
-        </>
-      )}
+      <ToolbarButton label="이미지 업로드" disabled={disabled} onClick={() => fileInputRef.current?.click()}>
+        <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+          <path d={IMAGE_ICON_PATH} />
+        </svg>
+      </ToolbarButton>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={handleFileChange}
+      />
 
       {renderIconButton(CODE_BLOCK_BUTTON)}
     </div>

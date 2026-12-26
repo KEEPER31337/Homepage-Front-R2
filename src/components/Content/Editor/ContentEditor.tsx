@@ -2,8 +2,8 @@ import React, { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { CircularProgress, Tab, Tabs, useMediaQuery, useTheme } from '@mui/material';
 import { KEEPER_COLOR } from '@constants/keeperTheme';
+import BaseMarkdownRender from '../BaseMarkdownRender';
 import FormatToolbar from './FormatToolbar';
-import EditorPreview from './EditorPreview';
 import { useEditor } from './useEditor';
 import { useFileDrop } from './useFileDrop';
 
@@ -122,7 +122,9 @@ const ContentEditor = ({
               미리보기
             </div>
           )}
-          <EditorPreview source={value} scrollContainerRef={previewRef} />
+          <div ref={previewRef} className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain bg-middleBlack">
+            <BaseMarkdownRender source={value} className="content-markdown--preview px-5 pb-10 pt-4" />
+          </div>
         </section>
       </div>
 
