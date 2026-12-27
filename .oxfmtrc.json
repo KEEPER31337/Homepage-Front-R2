@@ -7,8 +7,8 @@
   "trailingComma": "all",
   "printWidth": 120,
   "arrowParens": "always",
-  "experimentalSortPackageJson": false,
-  "experimentalTailwindcss": {
+  "sortPackageJson": false,
+  "sortTailwindcss": {
     "config": "./tailwind.config.js"
   },
   "ignorePatterns": ["node_modules", "public"]
