@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { CircularProgress, Tab, Tabs, useMediaQuery, useTheme } from '@mui/material';
 import { KEEPER_COLOR } from '@constants/keeperTheme';
@@ -36,6 +36,22 @@ const ContentEditor = ({
   const previewRef = useRef<HTMLDivElement | null>(null);
   const { textareaRef, textareaProps, format, insertImages, isUploading } = useEditor(value, onChange);
   const { isDraggingFiles, dropProps } = useFileDrop(insertImages, isUploading);
+
+  const hasContent = value.length > 0;
+
+  useEffect(() => {
+    if (!hasContent) return;
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [hasContent]);
 
   const syncPreviewScroll = (scrollTop: number, scrollHeight: number, clientHeight: number) => {
     const preview = previewRef.current;
