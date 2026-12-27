@@ -1,5 +1,5 @@
 import React from 'react';
-import StandardViewer from '@components/Viewer/StandardViewer';
+import ContentViewer from '@components/Content/Viewer/ContentViewer';
 import WikiRecentDocSection from './Section/WikiRecentDocSection';
 
 const WIKI_HOME_INTRO_MARKDOWN = `# KEEPER 위키 대문
@@ -17,7 +17,7 @@ KEEPER 위키에 오신 것을 환영합니다.
 const WikiHome = () => {
   return (
     <div className="bg-middleBlack px-6 pb-8 pt-3 sm:px-14 sm:py-10">
-      <StandardViewer content={WIKI_HOME_INTRO_MARKDOWN} />
+      <ContentViewer content={WIKI_HOME_INTRO_MARKDOWN} />
       <WikiRecentDocSection />
     </div>
   );

@@ -1,0 +1,71 @@
+@import '@pierre/words/styles.css';
+
+.content-markdown[data-markdown='root'] {
+  color: #f4f4f5;
+  font-size: 0.9375rem;
+}
+
+.content-markdown--preview[data-markdown='root'] {
+  /* 타이핑 중 IBM Plex Sans KR의 unicode-range 분할 청크 로드에 따른 깜박임 방지하기 위해 preview 인 경우 기본 폰트 사용 */
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', system-ui, sans-serif;
+}
+
+.content-markdown[data-markdown='root'] [data-markdown='h4'] {
+  font-size: 1.05em;
+}
+
+.content-markdown[data-markdown='root'] [data-markdown='a'] {
+  color: #4ceef9;
+}
+
+.content-markdown[data-markdown='root'] [data-markdown='blockquote'] {
+  border-inline-start-color: rgba(76, 238, 249, 0.45);
+  color: #d4d4d8;
+  opacity: 1;
+}
+
+.content-markdown[data-markdown='root'] [data-markdown='hr'] {
+  margin-block: 1.5em;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.content-markdown[data-markdown='root'] [data-markdown='code'] {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f4f5;
+}
+
+.content-markdown[data-markdown='root'] [data-markdown='code-block'] {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: #101014;
+}
+
+.content-markdown[data-markdown='root'] [data-markdown='code-header'] {
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  color: #a1a1aa;
+}
+
+.content-markdown[data-markdown='root'] [data-markdown='code-header'] button {
+  color: #a1a1aa;
+  transition: color 120ms ease;
+}
+
+.content-markdown[data-markdown='root'] [data-markdown='code-header'] button:hover:not(:disabled) {
+  color: #f4f4f5;
+}
+
+.content-markdown[data-markdown='root'] [data-markdown='math-display'] {
+  display: block;
+  overflow-x: auto;
+}
+
+.content-markdown[data-markdown='root'] [data-markdown='img'] {
+  border-radius: 0.375rem;
+}
+
+.content-markdown[data-markdown='root'] [data-markdown='li'] input[type='checkbox'] {
+  accent-color: #4ceef9;
+  margin-inline-end: 0.4em;
+}
