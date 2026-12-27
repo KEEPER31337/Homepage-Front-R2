@@ -8,7 +8,6 @@ import ProfileLink from '@components/Link/ProfileLink';
 import StandardTablePagination from '@components/Pagination/StandardTablePagination';
 import { WIKI_LIMITS } from '@constants/wiki';
 
-/** 서버가 LINE_COUNT_MAX에서 멈추므로 그 값이면 "N줄 이상"으로 읽어줌 */
 const formatLineCount = (count: number, action: '추가' | '삭제') =>
   `${count}줄${count >= WIKI_LIMITS.LINE_COUNT_MAX ? ' 이상' : ''} ${action}`;
 
@@ -67,8 +66,7 @@ const WikiRevisionItem = ({ docId, revision, isLatest }: WikiRevisionItemProps) 
       <ProfileLink memberId={writerId} className="ml-2 whitespace-nowrap text-white">
         {writerName}
       </ProfileLink>
-      {/* NOTE 영문 이름 바로 뒤의 '+' 앞은 줄바꿈 지점이 아니라서 좁은 화면에서 넘치거나 '. .'이 다음 줄 맨 앞으로 밀리므로 <wbr />을 둡니다.
-        +/− 쌍은 nowrap으로 묶고, 화면 낭독기에는 기호 대신 문장으로 읽어줍니다. */}
+      {/* NOTE 영문 이름 바로 뒤의 '+' 앞은 줄바꿈 지점이 아니라서 좁은 화면에서 넘치거나 '. .'이 다음 줄 맨 앞으로 밀리므로 <wbr />을 둡니다. */}
       <wbr />
       <span title={lineCountLabel} className="ml-2 whitespace-nowrap">
         <span aria-hidden className={addedLineCount > 0 ? 'text-green-500' : 'text-gray-500'}>
@@ -107,6 +105,10 @@ const WikiRevisionListSection = ({ docId, revisions, isError }: WikiRevisionList
 
     return (
       <>
+        <h2 className="mb-2 text-h3 font-bold text-white">
+          문서 기록{' '}
+          <span className="text-sm font-normal text-white/70">리비전 {revisions.totalElements.toLocaleString()}개</span>
+        </h2>
         <p className="mb-4 text-gray-400">날짜를 누르면 해당 시점의 문서를 볼 수 있습니다.</p>
         {revisions.content.length === 0 ? (
           <Typography className="py-16 text-center text-gray-400">이 페이지에 표시할 기록이 없습니다.</Typography>
@@ -122,7 +124,6 @@ const WikiRevisionListSection = ({ docId, revisions, isError }: WikiRevisionList
             ))}
           </ul>
         )}
-        {/* NOTE 범위를 벗어난 페이지에서도 돌아갈 수 있도록 전체 개수 기준으로 페이지네이션을 보여줍니다. */}
         {revisions.totalElements > 0 && (
           <div className="mt-8">
             <StandardTablePagination rowsPerPage={revisions.size} totalItems={revisions.totalElements} />
@@ -132,11 +133,7 @@ const WikiRevisionListSection = ({ docId, revisions, isError }: WikiRevisionList
     );
   };
 
-  return (
-    <div className="min-h-[500px] break-words break-keep bg-middleBlack px-6 pb-8 pt-6 text-paragraph leading-relaxed sm:px-14 sm:py-10">
-      {renderContent()}
-    </div>
-  );
+  return <div className="break-words break-keep text-paragraph leading-relaxed">{renderContent()}</div>;
 };
 
 export default WikiRevisionListSection;

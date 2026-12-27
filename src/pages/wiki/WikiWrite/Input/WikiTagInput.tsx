@@ -15,7 +15,6 @@ import { WikiTag } from '@api/wikiDto';
 import { WIKI_LIMITS } from '@constants/wiki';
 import Chip from '@components/Chip/Chip';
 
-/** 자동완성 후보. isNew이면 아직 없는 이름이고, 고르면 그 이름으로 태그를 새로 만듭니다. */
 interface WikiTagOption extends WikiTag {
   documentCount?: number;
   isNew?: boolean;
@@ -40,9 +39,6 @@ interface WikiTagInputProps {
   disabled?: boolean;
 }
 
-/* NOTE 기존 태그를 고르거나, 목록에 없는 이름을 입력해 새 태그를 만들 수 있습니다.
-  여기서는 선택만 바꾸고, 문서에 붙이는 저장(PUT /wiki/docs/{docId}/tags)은 부모가 합니다.
-  단, 새 태그는 고르는 즉시 서버에 만들어지고 지울 수 없으므로 "새 태그 만들기" 항목을 직접 골라야만 만들어집니다. */
 const WikiTagInput = ({ value, onChange, disabled = false }: WikiTagInputProps) => {
   const queryClient = useQueryClient();
   const { data: tags = [], isLoading, isError } = useGetWikiTagListQuery();
@@ -77,7 +73,6 @@ const WikiTagInput = ({ value, onChange, disabled = false }: WikiTagInputProps) 
     reason: AutocompleteChangeReason,
     details?: AutocompleteChangeDetails<WikiTagOption>,
   ) => {
-    // 태그를 만드는 동안 선택이 바뀌면 만든 태그를 붙일 때 그 변경이 사라지므로 막습니다.
     if (isCreating) return;
 
     const option = details?.option;
@@ -92,7 +87,6 @@ const WikiTagInput = ({ value, onChange, disabled = false }: WikiTagInputProps) 
           onError: (error) => {
             const status = getWikiErrorStatus(error);
 
-            // 401은 전역 에러 핸들러가 로그인 페이지로 보냅니다.
             if (status === 401) return;
             if (status === 409) {
               selectExistingTag(name);
@@ -119,7 +113,6 @@ const WikiTagInput = ({ value, onChange, disabled = false }: WikiTagInputProps) 
       multiple
       autoHighlight
       filterSelectedOptions
-      // 한 번에 모든 태그를 지우는 버튼은 실수로 누르기 쉬워 숨깁니다.
       disableClearable
       inputValue={inputValue}
       onInputChange={(event, newInputValue, reason) => {
@@ -162,7 +155,6 @@ const WikiTagInput = ({ value, onChange, disabled = false }: WikiTagInputProps) 
           }}
           inputProps={{
             ...params.inputProps,
-            // 선택한 태그 옆 자리가 좁으면 입력창이 다음 줄로 내려가도록 최소 너비를 둡니다.
             className: `${params.inputProps.className} !min-w-32`,
             maxLength: WIKI_LIMITS.TAG_NAME_MAX,
             'aria-label': '태그',

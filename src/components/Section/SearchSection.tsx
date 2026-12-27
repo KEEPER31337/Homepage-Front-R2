@@ -7,6 +7,7 @@ interface SearchSectionProps {
   options: { id: string | number; content: string | number }[];
   selectorValue: string | number;
   setSelectorValue: React.Dispatch<React.SetStateAction<string>>;
+  inputClassName?: string;
   inputValue: string;
   setInputValue: React.Dispatch<React.SetStateAction<string>>;
   onSearchButtonClick: () => void;
@@ -16,6 +17,7 @@ const SearchSection = ({
   options,
   selectorValue,
   setSelectorValue,
+  inputClassName = 'w-52 sm:w-80',
   inputValue,
   setInputValue,
   onSearchButtonClick,
@@ -30,7 +32,7 @@ const SearchSection = ({
     <div className="flex items-end space-x-2">
       <Selector className="w-fit" options={options} value={selectorValue} onChange={handleSelectorChange} />
       <SearchInput
-        className="w-52 sm:w-80"
+        className={inputClassName}
         placeholder="검색어를 입력하세요."
         value={inputValue}
         onChange={handleInputChange}

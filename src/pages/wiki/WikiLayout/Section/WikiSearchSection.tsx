@@ -30,6 +30,7 @@ const WikiSearchSection = () => {
 
   return (
     <SearchSection
+      inputClassName="flex-1 sm:max-w-[20rem]"
       options={wikiSearchList}
       selectorValue={searchType}
       setSelectorValue={setSearchType}

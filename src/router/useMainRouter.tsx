@@ -16,12 +16,13 @@ import Login from '@pages/login/Login';
 import SearchAccount from '@pages/login/SearchAccount';
 import Rank from '@pages/rank/Rank';
 import SeminarAttend from '@pages/senimarAttend/SenimarAttend';
+import WikiArchive from '@pages/wiki/WikiArchive';
 import WikiHistory from '@pages/wiki/WikiHistory/WikiHistory';
-import WikiHome from '@pages/wiki/WikiHome/WikiHome';
+import WikiHome from '@pages/wiki/WikiHome';
 import WikiLayout from '@pages/wiki/WikiLayout/WikiLayout';
-import WikiList from '@pages/wiki/WikiList/WikiList';
-import WikiTag from '@pages/wiki/WikiTag/WikiTag';
-import WikiView from '@pages/wiki/WikiView/WikiView';
+import WikiList from '@pages/wiki/WikiList';
+import WikiTag from '@pages/wiki/WikiTag';
+import WikiView from '@pages/wiki/WikiView';
 import FitContainer from '@components/Layout/Container/FitContainer';
 import FullContainer from '@components/Layout/Container/FullContainer';
 import MainLayout from '@components/Layout/MainLayout';
@@ -276,6 +277,22 @@ const useMainRouter = () =>
                       element: <WikiList />,
                     },
                     {
+                      path: 'archive',
+                      element: <WikiArchive />,
+                    },
+                    {
+                      path: 'view/:docId',
+                      element: <WikiView />,
+                    },
+                    {
+                      path: 'view/:docId/revisions',
+                      element: <WikiHistory />,
+                    },
+                    {
+                      path: 'view/:docId/revisions/:revisionNo',
+                      element: <WikiView />,
+                    },
+                    {
                       path: 'tag/:tagId',
                       element: <WikiTag />,
                     },
@@ -298,30 +315,6 @@ const useMainRouter = () =>
                       <SuspendedPage>
                         <WikiWrite />
                       </SuspendedPage>
-                    </NeedLogin>
-                  ),
-                },
-                {
-                  path: 'view/:docId',
-                  element: (
-                    <NeedLogin>
-                      <WikiView />
-                    </NeedLogin>
-                  ),
-                },
-                {
-                  path: 'view/:docId/revisions',
-                  element: (
-                    <NeedLogin>
-                      <WikiHistory />
-                    </NeedLogin>
-                  ),
-                },
-                {
-                  path: 'view/:docId/revisions/:revisionNo',
-                  element: (
-                    <NeedLogin>
-                      <WikiView />
                     </NeedLogin>
                   ),
                 },

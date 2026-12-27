@@ -12,7 +12,6 @@ interface WikiWriteSummaryModalProps {
   onClose: () => void;
   isEditMode: boolean;
   isSaving: boolean;
-  /** 제목이나 본문이 바뀌었는지. 바뀌지 않았으면 새 리비전을 만들지 않으므로 편집 요약을 받지 않습니다. */
   isDocChanged: boolean;
   isTagsChanged: boolean;
   editSummary: string;

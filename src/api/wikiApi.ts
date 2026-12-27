@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
+import { WIKI_LIMITS } from '@constants/wiki';
 import {
   WikiDocument,
   WikiDocumentCreateRequest,
@@ -24,6 +25,7 @@ import {
   백엔드 배포 후에는 아래 fetcher들의 DEV 분기와 mock을 제거하면 됩니다. */
 const wikiKeys = {
   base: ['wiki'] as const,
+  archive: () => [...wikiKeys.base, 'archive'] as const,
   docList: (params: WikiDocumentListParams) => [...wikiKeys.base, 'docs', params] as const,
   doc: (docId: number) => [...wikiKeys.base, 'doc', docId] as const,
   revisionList: (docId: number, params: WikiRevisionListParams) =>
@@ -130,6 +132,24 @@ const useGetWikiDocListQuery = (params: WikiDocumentListParams) => {
   });
 };
 
+const useGetWikiArchiveQuery = () => {
+  return useQuery({
+    queryKey: wikiKeys.archive(),
+    queryFn: async ({ signal }) => {
+      const docs: WikiDocumentSummary[] = [];
+
+      for (let page = 0; ; page += 1) {
+        signal.throwIfAborted();
+
+        const { content, last } = await getWikiDocs({ sort: 'title', page, size: WIKI_LIMITS.PAGE_SIZE_MAX });
+        docs.push(...content);
+
+        if (last) return docs;
+      }
+    },
+  });
+};
+
 const useGetWikiDocQuery = ({ docId }: { docId: number }) => {
   return useQuery<WikiDocument>({
     queryKey: wikiKeys.doc(docId),
@@ -224,6 +244,7 @@ export {
   getWikiTags,
   useCreateWikiDocMutation,
   useCreateWikiTagMutation,
+  useGetWikiArchiveQuery,
   useGetWikiDocListQuery,
   useGetWikiDocQuery,
   useGetWikiRevisionListQuery,
