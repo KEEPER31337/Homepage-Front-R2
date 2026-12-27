@@ -27,7 +27,7 @@ const InfoModal = ({ onClose, infoType, result }: InfoModalProps) => {
   };
 
   const [count, setCount] = useState(3);
-  const interval = useRef<NodeJS.Timeout | undefined>(undefined);
+  const interval = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
   useEffect(() => {
     interval.current = setInterval(() => {

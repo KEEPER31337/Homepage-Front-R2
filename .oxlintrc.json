@@ -22,7 +22,26 @@
 
   "rules": {
     "react/jsx-filename-extension": ["warn", { "extensions": [".tsx"] }],
-    "react/jsx-props-no-spreading": "off"
+    "react/jsx-props-no-spreading": "off",
+
+    "unicorn/consistent-function-scoping": "off",
+    "import/no-named-as-default": "off",
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": [
+          "**/*.css",
+          "prismjs/components/*",
+          "./prismLang",
+          "@toast-ui/editor/dist/i18n/*",
+          "@testing-library/jest-dom"
+        ]
+      }
+    ],
+
+    // React Compiler 진단
+    "react/hooks": "error",
+    "react/set-state-in-effect": "warn"
 
     // 지원 될 때 추가하기 (oxlint 미구현)
     // - import/no-extraneous-dependencies
