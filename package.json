@@ -34,7 +34,7 @@
     "react-hot-toast": "^2.4.1",
     "react-icons": "^4.10.1",
     "react-router-dom": "^6.6.2",
-    "typescript": "^5.9.3",
+    "typescript": "^7.1.2",
     "web-vitals": "^2.1.4"
   },
   "scripts": {
