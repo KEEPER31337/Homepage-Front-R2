@@ -29,7 +29,7 @@
     "import/no-unassigned-import": [
       "warn",
       {
-        "allow": ["**/*.css", "prismjs/components/*", "./prismLang", "@toast-ui/editor/dist/i18n/*"]
+        "allow": ["**/*.css"]
       }
     ],
 
