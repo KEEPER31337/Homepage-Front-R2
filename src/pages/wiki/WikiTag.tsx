@@ -4,7 +4,7 @@ import { Typography } from '@mui/material';
 import { getWikiErrorStatus, useGetWikiTagDocListQuery } from '@api/wikiApi';
 import usePagination from '@hooks/usePagination';
 import Chip from '@components/Chip/Chip';
-import WikiDocTable from '@pages/wiki/WikiDocTable';
+import WikiDocTable from '@pages/wiki/shared/WikiDocTable';
 
 interface WikiTagDocListProps {
   tagId: number;

@@ -4,7 +4,7 @@ import { Typography } from '@mui/material';
 import { useGetWikiDocListQuery } from '@api/wikiApi';
 import { WikiSearchType } from '@api/wikiDto';
 import usePagination from '@hooks/usePagination';
-import WikiDocTable from '@pages/wiki/WikiDocTable';
+import WikiDocTable from '@pages/wiki/shared/WikiDocTable';
 
 const WIKI_SEARCH_TYPES: WikiSearchType[] = ['title+content', 'title', 'content'];
 

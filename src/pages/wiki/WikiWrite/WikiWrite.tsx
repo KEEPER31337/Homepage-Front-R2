@@ -22,7 +22,7 @@ import ContentEditor from '@components/Content/Editor/ContentEditor';
 import StandardInput from '@components/Input/StandardInput';
 import PageTitle from '@components/Typography/PageTitle';
 import NotFound from '@pages/NotFound/NotFound';
-import WikiHidden from '@pages/wiki/WikiHidden';
+import WikiHidden from '@pages/wiki/shared/WikiHidden';
 import WikiWriteSummaryModal from './Modal/WikiWriteSummaryModal';
 
 /* NOTE 위키 에러 응답의 message에는 사용자 입력값(본문 전체일 수도 있음)이 그대로 담기므로 화면에 띄우지 않고,
@@ -47,7 +47,6 @@ const getContentErrMsg = (content: string) => {
 const toastSaveError = (error: unknown) => {
   const status = getWikiErrorStatus(error);
 
-  // 401은 전역 에러 핸들러가 로그인 페이지로 보냅니다.
   if (status === 401) return;
   if (status === 400) {
     toast.error(WIKI_WRITE_MSG.badRequest);
@@ -67,21 +66,17 @@ interface WikiWriteFormValues {
   title: string;
 }
 
-/** 저장할 때 baseRevisionNo로 보내고, 변경 여부를 비교할 기준 리비전 */
 interface WikiEditBase {
   docId: number;
   revisionNo: number;
   title: string;
   content: string;
-  /** 문서에 지금 붙어 있는 태그. 태그는 리비전과 따로 저장되어 revisionNo와 무관합니다. */
   tags: WikiTag[];
 }
 
-/** 409 충돌 처리 단계. syncing은 최신 리비전으로 기준을 다시 맞추는 중이라 저장할 수 없고, 한 번 충돌하면 안내는 계속 보여줍니다. */
 type WikiConflictStep = 'none' | 'syncing' | 'notified';
 
 interface WikiWriteFormProps {
-  /** 편집할 문서. 없으면 새 문서 작성. */
   initialDoc?: WikiDocument;
 }
 
@@ -99,7 +94,6 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
   );
 
   const [content, setContent] = useState(initialDoc?.content ?? '');
-  /* NOTE 새 문서는 처음부터 본문이 비어 있으므로, 본문을 건드리기 전에는 오류 문구를 보여주지 않습니다. */
   const [isContentTouched, setIsContentTouched] = useState(false);
   const [conflictStep, setConflictStep] = useState<WikiConflictStep>('none');
   const [editSummary, setEditSummary] = useState('');
@@ -147,7 +141,6 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
           content: latest.content,
           tags: latest.tags,
         });
-        // 태그를 건드리지 않았다면 그 사이 다른 회원이 바꾼 태그를 따라가고, 건드렸다면 고른 태그를 그대로 둡니다.
         setTags((prevTags) => (isSameTags(prevTags, baseTags) ? latest.tags : prevTags));
       })
       .catch(() => {
@@ -182,7 +175,6 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
           navigate(`/wiki/view/${docId}`);
         },
         onError: (error) => {
-          // 401은 전역 에러 핸들러가 로그인 페이지로 보냅니다.
           if (getWikiErrorStatus(error) === 401) return;
           if (isDocSaved) {
             toast.error(WIKI_WRITE_MSG.tagSaveFailAfterDocSave);
@@ -196,7 +188,6 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
   };
 
   const handleUploadButtonClick = () => {
-    /* NOTE 태그만 바뀌었으면 문서는 저장하지 않습니다. 내용이 같아도 문서를 저장하면 새 리비전이 생깁니다. */
     if (editBase && !isDocChanged) {
       if (isTagsChanged) saveTags(editBase.docId, { isDocSaved: false });
       return;
@@ -221,7 +212,6 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
           },
           onError: (error) => {
             if (getWikiErrorStatus(error) === 409) {
-              // 충돌 안내가 모달에 가려지지 않도록 닫습니다. 적어 둔 편집 요약은 남아 있습니다.
               setEditSummaryModalOpen(false);
               toast.error(WIKI_WRITE_MSG.conflict);
               syncBaseWithLatest(editBase);
@@ -307,7 +297,6 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
       )}
       <div className="mt-5 flex justify-end space-x-2">
         <TextButton onClick={handleCancelButtonClick}>취소</TextButton>
-        {/* NOTE 제목과 본문이 그대로여도 다음 팝업에서 태그만 바꿔 저장할 수 있으므로, 변경 여부로는 막지 않습니다. */}
         <OutlinedButton onClick={handleSaveButtonClick} disabled={!isValid || Boolean(contentErrMsg) || isSaving}>
           {isEditMode ? '수정하기' : '작성완료'}
         </OutlinedButton>
@@ -347,7 +336,6 @@ const WikiEditLoader = ({ docId }: WikiEditLoaderProps) => {
 
   const status = getWikiErrorStatus(error);
   if (status === 404) return <NotFound from="Wiki" />;
-  // 현재 리비전이 숨겨진 문서는 상세를 불러올 수 없어 편집할 수 없습니다.
   if (status === 403) return <WikiHidden target="문서" docId={docId} />;
   if (!error) return null;
 

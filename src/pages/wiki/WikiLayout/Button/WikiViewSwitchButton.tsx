@@ -1,17 +1,16 @@
 import React from 'react';
 import { useMatch, useNavigate } from 'react-router-dom';
 import { ToggleButton, ToggleButtonGroup } from '@mui/material';
-import { MdOutlineHome, MdOutlineViewHeadline } from 'react-icons/md';
+import { MdOutlineHome, MdOutlineLibraryBooks } from 'react-icons/md';
 
 const WIKI_HOME_PATH = '/wiki/home';
-const WIKI_LIST_PATH = '/wiki/list';
+const WIKI_ARCHIVE_PATH = '/wiki/archive';
 
 const WikiViewSwitchButton = () => {
   const navigate = useNavigate();
   const isHome = useMatch(WIKI_HOME_PATH) !== null;
-  const isList = useMatch(WIKI_LIST_PATH) !== null;
-  /* NOTE 태그별 문서 목록(/wiki/tag/:tagId)처럼 대문도 전체 목록도 아닌 화면에서는 어느 쪽도 선택하지 않습니다. */
-  const currentPath = (isHome && WIKI_HOME_PATH) || (isList && WIKI_LIST_PATH) || null;
+  const isArchive = useMatch(WIKI_ARCHIVE_PATH) !== null;
+  const currentPath = (isHome && WIKI_HOME_PATH) || (isArchive && WIKI_ARCHIVE_PATH) || null;
 
   const handleWikiView = (event: React.MouseEvent<HTMLElement>, newPath: string | null) => {
     if (!newPath) return;
@@ -23,8 +22,8 @@ const WikiViewSwitchButton = () => {
       <ToggleButton value={WIKI_HOME_PATH} aria-label="대문">
         <MdOutlineHome size="20" />
       </ToggleButton>
-      <ToggleButton value={WIKI_LIST_PATH} aria-label="목록">
-        <MdOutlineViewHeadline size="20" />
+      <ToggleButton value={WIKI_ARCHIVE_PATH} aria-label="아카이브" title="아카이브">
+        <MdOutlineLibraryBooks size="20" />
       </ToggleButton>
     </ToggleButtonGroup>
   );

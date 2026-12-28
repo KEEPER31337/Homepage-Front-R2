@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
+import { WIKI_LIMITS } from '@constants/wiki';
 import {
   WikiDocument,
   WikiDocumentCreateRequest,
@@ -19,11 +20,9 @@ import {
   WikiTagSummary,
 } from './wikiDto';
 
-/* NOTE 위키 백엔드 API가 배포되기 전까지 개발 환경(import.meta.env.DEV)에서는 mock(@mocks/wikiApiMock)으로 동작합니다.
-  프로덕션 빌드에서는 실제 API를 호출하고, mock은 동적 import라 번들에 포함되지 않습니다.
-  백엔드 배포 후에는 아래 fetcher들의 DEV 분기와 mock을 제거하면 됩니다. */
 const wikiKeys = {
   base: ['wiki'] as const,
+  archive: () => [...wikiKeys.base, 'archive'] as const,
   docList: (params: WikiDocumentListParams) => [...wikiKeys.base, 'docs', params] as const,
   doc: (docId: number) => [...wikiKeys.base, 'doc', docId] as const,
   revisionList: (docId: number, params: WikiRevisionListParams) =>
@@ -48,71 +47,51 @@ const normalizeDocListParams = ({ searchType, search, sort, page, size }: WikiDo
 };
 
 const getWikiDocs = async (params: WikiDocumentListParams) => {
-  if (import.meta.env.DEV) return (await import('@mocks/wikiApiMock')).getWikiDocsMock(params);
-
   const { data } = await axios.get<WikiPage<WikiDocumentSummary>>('/wiki/docs', { params });
   return data;
 };
 
 const getWikiDoc = async (docId: number) => {
-  if (import.meta.env.DEV) return (await import('@mocks/wikiApiMock')).getWikiDocMock(docId);
-
   const { data } = await axios.get<WikiDocument>(`/wiki/docs/${docId}`);
   return data;
 };
 
 const getWikiRevisions = async (docId: number, params: WikiRevisionListParams) => {
-  if (import.meta.env.DEV) return (await import('@mocks/wikiApiMock')).getWikiRevisionsMock(docId, params);
-
   const { data } = await axios.get<WikiPage<WikiRevisionSummary>>(`/wiki/docs/${docId}/revisions`, { params });
   return data;
 };
 
 const getWikiRevision = async (docId: number, revisionNo: number) => {
-  if (import.meta.env.DEV) return (await import('@mocks/wikiApiMock')).getWikiRevisionMock(docId, revisionNo);
-
   const { data } = await axios.get<WikiRevision>(`/wiki/docs/${docId}/revisions/${revisionNo}`);
   return data;
 };
 
 const createWikiDoc = async (request: WikiDocumentCreateRequest) => {
-  if (import.meta.env.DEV) return (await import('@mocks/wikiApiMock')).createWikiDocMock(request);
-
   const { data } = await axios.post<WikiDocumentIdResponse>('/wiki/docs', request);
   return data;
 };
 
 const updateWikiDoc = async ({ docId, request }: { docId: number; request: WikiDocumentUpdateRequest }) => {
-  if (import.meta.env.DEV) return (await import('@mocks/wikiApiMock')).updateWikiDocMock(docId, request);
-
   const { data } = await axios.put<WikiDocumentIdResponse>(`/wiki/docs/${docId}`, request);
   return data;
 };
 
 const getWikiTags = async () => {
-  if (import.meta.env.DEV) return (await import('@mocks/wikiApiMock')).getWikiTagsMock();
-
   const { data } = await axios.get<WikiTagSummary[]>('/wiki/tags');
   return data;
 };
 
 const getWikiTagDocs = async (tagId: number, params: WikiTagDocumentListParams) => {
-  if (import.meta.env.DEV) return (await import('@mocks/wikiApiMock')).getWikiTagDocumentsMock(tagId, params);
-
   const { data } = await axios.get<WikiTagDocuments>(`/wiki/tags/${tagId}`, { params });
   return data;
 };
 
 const createWikiTag = async (request: WikiTagCreateRequest) => {
-  if (import.meta.env.DEV) return (await import('@mocks/wikiApiMock')).createWikiTagMock(request);
-
   const { data } = await axios.post<WikiTag>('/wiki/tags', request);
   return data;
 };
 
 const updateWikiDocTags = async ({ docId, request }: { docId: number; request: WikiDocumentTagsUpdateRequest }) => {
-  if (import.meta.env.DEV) return (await import('@mocks/wikiApiMock')).updateWikiDocTagsMock(docId, request);
-
   const { data } = await axios.put<WikiTag[]>(`/wiki/docs/${docId}/tags`, request);
   return data;
 };
@@ -127,6 +106,24 @@ const useGetWikiDocListQuery = (params: WikiDocumentListParams) => {
     queryKey: wikiKeys.docList(normalizedParams),
     queryFn: () => getWikiDocs(normalizedParams),
     placeholderData: keepPreviousData,
+  });
+};
+
+const useGetWikiArchiveQuery = () => {
+  return useQuery({
+    queryKey: wikiKeys.archive(),
+    queryFn: async ({ signal }) => {
+      const docs: WikiDocumentSummary[] = [];
+
+      for (let page = 0; ; page += 1) {
+        signal.throwIfAborted();
+
+        const { content, last } = await getWikiDocs({ sort: 'title', page, size: WIKI_LIMITS.PAGE_SIZE_MAX });
+        docs.push(...content);
+
+        if (last) return docs;
+      }
+    },
   });
 };
 
@@ -224,6 +221,7 @@ export {
   getWikiTags,
   useCreateWikiDocMutation,
   useCreateWikiTagMutation,
+  useGetWikiArchiveQuery,
   useGetWikiDocListQuery,
   useGetWikiDocQuery,
   useGetWikiRevisionListQuery,

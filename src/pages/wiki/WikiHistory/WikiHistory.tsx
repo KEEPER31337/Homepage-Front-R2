@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { getWikiErrorStatus, useGetWikiDocQuery, useGetWikiRevisionListQuery } from '@api/wikiApi';
 import usePagination from '@hooks/usePagination';
 import NotFound from '@pages/NotFound/NotFound';
-import WikiHistoryBannerSection from './Section/WikiHistoryBannerSection';
+import WikiDocFrame from '@pages/wiki/shared/WikiDocFrame/WikiDocFrame';
 import WikiRevisionListSection from './Section/WikiRevisionListSection';
 
 const REVISION_PAGE_SIZE = 20;
@@ -19,18 +19,14 @@ const WikiHistory = () => {
     return <NotFound from="Wiki" />;
   }
 
-  const title = getWikiErrorStatus(docError) === 403 ? '숨겨진 문서' : doc?.title;
+  // 현재 문서가 숨겨져 있어도 이전 리비전의 기록은 열람할 수 있습니다.
+  const view =
+    getWikiErrorStatus(docError) === 403 ? { docId, title: '숨겨진 문서' } : (doc ?? { docId, title: '문서 기록' });
 
   return (
-    <div className="-mt-16 space-y-2">
-      <WikiHistoryBannerSection
-        docId={docId}
-        title={title}
-        totalRevisions={revisions?.totalElements}
-        canEdit={doc !== undefined}
-      />
+    <WikiDocFrame mode="history" view={view}>
       <WikiRevisionListSection docId={docId} revisions={revisions} isError={isError} />
-    </div>
+    </WikiDocFrame>
   );
 };
 

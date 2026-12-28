@@ -20,7 +20,6 @@ interface WikiDocTableProps {
   docs: WikiPage<WikiDocumentSummary>;
 }
 
-/* NOTE 문서 목록(WikiList)과 태그별 문서 목록(WikiTag)이 같이 쓰는 표입니다. 페이지 번호는 URL의 page 쿼리를 따릅니다. */
 const WikiDocTable = ({ docs }: WikiDocTableProps) => {
   const navigate = useNavigate();
   const theme = useTheme();
