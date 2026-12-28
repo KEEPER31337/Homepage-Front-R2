@@ -6,7 +6,7 @@ import { ExecutiveInfo } from '@api/dto';
 import { MEMBER_ROLE } from '@constants/member';
 import muiTheme from '@constants/muiTheme';
 import ProfileLink from '@components/Link/ProfileLink';
-import { convertJobName, roleDutyListInfo, roles } from '@mocks/DutyManageApi';
+import { convertJobName, roleDutyListInfo, roles } from '@constants/duty';
 import DescriptionRoleDutyTooltip from '@pages/admin/DutyManage/Tooltip/DescriptionRoleDutyTooltip';
 
 interface DutyProfileProps {

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Tooltip } from '@mui/material';
 import { Role, RoleInfo } from '@api/dto';
-import { roles, types } from '@constants/badge';
+import { roles, types } from '@constants/duty';
 import { MEMBER_ROLE_PREFIX, MEMBER_ROLE } from '@constants/member';
 
 interface FollowListProps {

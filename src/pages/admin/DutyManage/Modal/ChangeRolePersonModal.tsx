@@ -6,7 +6,7 @@ import {
   useCreateExecutiveJobMutation,
   useDeleteExecutiveJobMutation,
 } from '@api/dutyManageApi';
-import { convertJobName } from '@mocks/DutyManageApi';
+import { convertJobName } from '@constants/duty';
 import AutoComplete, { SingleAutoCompleteValue } from '@components/Input/AutoComplete';
 import ActionModal from '@components/Modal/ActionModal';
 

@@ -9,7 +9,7 @@ import { ExecutiveInfo } from '@api/dto';
 import AutoComplete, { SingleAutoCompleteValue } from '@components/Input/AutoComplete';
 import ActionModal from '@components/Modal/ActionModal';
 import { isJuniorExecutiveRole, MEMBER_ROLE_PREFIX } from '@constants/member';
-import { roles } from '@mocks/DutyManageApi';
+import { roles } from '@constants/duty';
 
 interface ChangeJuniorMemberRoleModalProps {
   open: boolean;

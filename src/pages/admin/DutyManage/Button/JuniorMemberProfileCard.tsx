@@ -1,7 +1,7 @@
 import React from 'react';
 import { ExecutiveInfo } from '@api/dto';
 import useModal from '@hooks/useModal';
-import { roles } from '@mocks/DutyManageApi';
+import { roles } from '@constants/duty';
 import ChangeJuniorMemberRoleModal from '../Modal/ChangeJuniorMemberRoleModal';
 import DutyProfileButton from './DutyProfileButton';
 

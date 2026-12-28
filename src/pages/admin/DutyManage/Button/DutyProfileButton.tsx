@@ -4,7 +4,7 @@ import { useGetExecutiveInfoQuery } from '@api/dutyManageApi';
 import { ExecutiveInfo } from '@api/dto';
 import { MEMBER_ROLE } from '@constants/member';
 import muiTheme from '@constants/muiTheme';
-import { convertJobName } from '@mocks/DutyManageApi';
+import { convertJobName } from '@constants/duty';
 
 interface DutyProfileButtonProps {
   jobName?: string;
@@ -66,7 +66,7 @@ const DutyProfileButton = ({
       {badgeImage ? (
         <img className="h-[100px] w-[100px]" alt={jobName} src={badgeImage} />
       ) : (
-        <div className="flex h-[80px] w-[80px] p-4 m-4 items-center justify-center rounded border border-dashed border-subGray text-subGray">
+        <div className="m-4 flex h-[80px] w-[80px] items-center justify-center rounded border border-dashed border-subGray p-4 text-subGray">
           미배정
         </div>
       )}

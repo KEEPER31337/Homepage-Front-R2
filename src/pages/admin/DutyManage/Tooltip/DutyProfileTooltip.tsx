@@ -6,7 +6,7 @@ import { VscSearch } from 'react-icons/vsc';
 import { MEMBER_ROLE } from '@constants/member';
 import muiTheme from '@constants/muiTheme';
 import useModal from '@hooks/useModal';
-import { roleDutyListInfo, roles } from '@mocks/DutyManageApi';
+import { roleDutyListInfo, roles } from '@constants/duty';
 
 import DescriptionRoleDutyTooltip from './DescriptionRoleDutyTooltip';
 import DutyProfileButton from '../Button/DutyProfileButton';
