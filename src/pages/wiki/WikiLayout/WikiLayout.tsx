@@ -15,18 +15,18 @@ const WikiLayout = () => {
 
   return (
     <div>
-      <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 gap-y-4 pb-5 sm:grid-cols-[1fr_auto] sm:items-start sm:gap-y-0">
+      <div className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-4 pb-5 sm:items-start sm:gap-y-0">
         <div className="[&>h1]:!mb-0 sm:[&>h1]:!mb-8">
           <PageTitle>위키</PageTitle>
         </div>
-        <div className="flex justify-end sm:col-start-2 sm:row-start-2">
-          <WikiViewSwitchButton />
-        </div>
-        <OutlinedButton className="max-sm:!px-3 sm:col-start-2 sm:row-start-1" onClick={handleWriteButtonClick}>
+        <OutlinedButton className="max-sm:!px-3" onClick={handleWriteButtonClick}>
           문서 작성
         </OutlinedButton>
         <div className="col-span-full min-w-0 sm:col-span-1 sm:self-center">
           <WikiSearchSection key={pathname} />
+        </div>
+        <div className="col-span-full flex justify-end sm:col-span-1">
+          <WikiViewSwitchButton />
         </div>
       </div>
       <Outlet />

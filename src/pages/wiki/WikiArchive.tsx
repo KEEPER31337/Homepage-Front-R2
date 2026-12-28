@@ -44,7 +44,7 @@ const WikiArchive = () => {
   const tags = useGetWikiTagListQuery();
 
   return (
-    <div className="space-y-10 bg-middleBlack px-6 py-6 sm:px-14 sm:py-10">
+    <div className="space-y-10 bg-middleBlack px-6 py-8 sm:px-14 sm:py-10">
       <ArchiveSection
         id="documents"
         heading="전체 문서"

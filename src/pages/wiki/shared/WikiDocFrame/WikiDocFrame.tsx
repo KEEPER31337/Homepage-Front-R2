@@ -19,7 +19,7 @@ const WikiDocFrame = (props: WikiDocFrameProps) => {
 
   return (
     <div className="space-y-8 sm:space-y-12">
-      <article className="bg-middleBlack px-6 py-6 sm:px-14 sm:py-10">
+      <article className="bg-middleBlack px-6 py-8 sm:px-14 sm:py-10">
         <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-white/15 pb-5 text-[13px] leading-5">
           <div className={doc?.tags.length ? 'col-span-full' : undefined}>
             <h1 className="min-w-0 break-keep text-2xl font-bold leading-tight text-white [overflow-wrap:anywhere] [text-wrap:balance] sm:text-h1">
@@ -44,7 +44,7 @@ const WikiDocFrame = (props: WikiDocFrameProps) => {
             )}
           </nav>
         </header>
-        <div className="py-5">
+        <div className="pt-5">
           {props.mode === 'revision' && <WikiRevisionNoticeSection docId={docId} revisionNo={props.view.revisionNo} />}
           {props.mode === 'history' ? (
             props.children

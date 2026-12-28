@@ -52,7 +52,7 @@ const WikiRecentDocSection = () => {
   };
 
   return (
-    <section className="my-6">
+    <section className="mt-6">
       <h2 className="mb-[13px] border-b border-white pb-[7px] text-[22px] font-bold leading-[23px] text-white">
         최근 수정된 문서
       </h2>
@@ -63,7 +63,7 @@ const WikiRecentDocSection = () => {
 
 const WikiHome = () => {
   return (
-    <div className="bg-middleBlack px-6 pb-8 pt-3 sm:px-14 sm:py-10">
+    <div className="bg-middleBlack px-6 py-8 sm:px-14 sm:py-10">
       <ContentViewer content={WIKI_HOME_INTRO_MARKDOWN} />
       <WikiRecentDocSection />
     </div>
