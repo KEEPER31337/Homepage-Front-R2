@@ -8,6 +8,7 @@ import { SignUpInfo } from '@api/dto';
 import { signUpKeys, useCheckLoginIdDuplicationQuery } from '@api/signUpApi';
 import { LOGIN_ID } from '@constants/apiResponseMessage';
 import { COMMON, LOGIN_ID_MSG, CONFIRM_PASSWORD_MSG } from '@constants/helperText';
+import { REGEX } from '@constants/regex';
 import FilledButton from '@components/Button/FilledButton';
 import OutlinedButton from '@components/Button/OutlinedButton';
 import StandardInput from '@components/Input/StandardInput';
@@ -77,7 +78,7 @@ const SignUpFirstInputSection = ({ onNext }: SignUpFirstInputSectionProps) => {
             message: COMMON.error.minLength(4),
           },
           pattern: {
-            value: /^[a-zA-Z0-9_]{4,12}$/,
+            value: REGEX.loginId,
             message: LOGIN_ID_MSG.error.formatError,
           },
         }}
@@ -113,7 +114,7 @@ const SignUpFirstInputSection = ({ onNext }: SignUpFirstInputSectionProps) => {
             message: COMMON.error.minLength(8),
           },
           pattern: {
-            value: /^(?=.*[a-zA-Z])(?=.*[0-9]).{8,20}$/,
+            value: REGEX.password,
             message: CONFIRM_PASSWORD_MSG.error.formatError,
           },
         }}

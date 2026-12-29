@@ -15,7 +15,7 @@ import {
 import { useCheckEmailDuplicationQuery } from '@api/signUpApi';
 import { EMAIL } from '@constants/apiResponseMessage';
 import { COMMON, EMAIL_MSG, CONFIRM_PASSWORD_MSG } from '@constants/helperText';
-import { emailRegex } from '@utils/validateEmail';
+import { REGEX } from '@constants/regex';
 import FilledButton from '@components/Button/FilledButton';
 import OutlinedButton from '@components/Button/OutlinedButton';
 import EmailAuthInput from '@components/Input/EmailAuthInput';
@@ -121,7 +121,7 @@ const EditEmailSection = () => {
           rules={{
             required: COMMON.error.required,
             pattern: {
-              value: emailRegex,
+              value: REGEX.email,
               message: EMAIL_MSG.error.formatError,
             },
           }}
@@ -234,7 +234,7 @@ const EditPasswordSection = () => {
               message: COMMON.error.minLength(8),
             },
             pattern: {
-              value: /^(?=.*[a-zA-Z])(?=.*[0-9]).{8,20}$/,
+              value: REGEX.password,
               message: CONFIRM_PASSWORD_MSG.error.formatError,
             },
           }}

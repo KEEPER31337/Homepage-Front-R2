@@ -5,6 +5,7 @@ import { DateTime } from 'luxon';
 import { ProfileInfo } from '@api/dto';
 import { useEditProfileMutation, useEditProfileThumbnailMutation } from '@api/memberApi';
 import { COMMON, NAME_MSG } from '@constants/helperText';
+import { REGEX } from '@constants/regex';
 import StandardDatePicker from '@components/DatePicker/StandardDatePicker';
 import StandardInput from '@components/Input/StandardInput';
 import ActionModal from '@components/Modal/ActionModal';
@@ -73,7 +74,7 @@ const EditProfileModal = ({ profileInfo, open, onClose }: EditProfileModalProps)
                 message: COMMON.error.maxLength(NAME_MAX_LENGTH),
               },
               pattern: {
-                value: /^[가-힣a-zA-Z]{1,20}$/,
+                value: REGEX.name,
                 message: NAME_MSG.error.formatError,
               },
             }}

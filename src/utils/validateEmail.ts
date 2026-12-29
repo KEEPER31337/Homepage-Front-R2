@@ -1,8 +1,8 @@
-export const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+import { REGEX } from '@constants/regex';
 
 export const validateEmail = (input: string): boolean => {
   if (input) {
-    return emailRegex.test(input);
+    return REGEX.email.test(input);
   }
   return false;
 };

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Divider } from '@mui/material';
 import { useChangePasswordMutation } from '@api/SearchAccountApi';
 import { CONFIRM_PASSWORD_MSG } from '@constants/helperText';
+import { REGEX } from '@constants/regex';
 import OutlinedButton from '@components/Button/OutlinedButton';
 import StandardInput from '@components/Input/StandardInput';
 
@@ -18,7 +19,6 @@ interface SearchPWSecondStepProps {
 const SearchPWSecondStep = ({ setCurrentStep, firstForm }: SearchPWSecondStepProps) => {
   const { mutate: changePassword } = useChangePasswordMutation();
   const [isSame, setIsSame] = useState<boolean>(false);
-  const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/;
   const [form, setForm] = useState({
     newPassword: '',
     confirmPassword: '',
@@ -46,7 +46,7 @@ const SearchPWSecondStep = ({ setCurrentStep, firstForm }: SearchPWSecondStepPro
   const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>) => {
     const { name, value } = e.currentTarget;
     if (name === 'newPassword') {
-      if (value && !passwordRegex.test(value)) setPasswordErrorMsg(CONFIRM_PASSWORD_MSG.error.formatError);
+      if (value && !REGEX.alphanumericPassword.test(value)) setPasswordErrorMsg(CONFIRM_PASSWORD_MSG.error.formatError);
     }
     if (name === 'confirmPassword') {
       if (!(value.length > 0 && isSame)) {
@@ -56,7 +56,7 @@ const SearchPWSecondStep = ({ setCurrentStep, firstForm }: SearchPWSecondStepPro
   };
 
   const handleConfirmSecondStep = () => {
-    if (passwordRegex.test(form.newPassword)) {
+    if (REGEX.alphanumericPassword.test(form.newPassword)) {
       changePassword(
         {
           loginId: firstForm.id,

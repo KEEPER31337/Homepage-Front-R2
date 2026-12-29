@@ -9,7 +9,7 @@ import { SignUpInfo } from '@api/dto';
 import { useCheckEmailDuplicationQuery, useEmailAuthMutation, useSignUpMutation } from '@api/signUpApi';
 import { EMAIL } from '@constants/apiResponseMessage';
 import { COMMON, EMAIL_MSG } from '@constants/helperText';
-import { emailRegex } from '@utils/validateEmail';
+import { REGEX } from '@constants/regex';
 import OutlinedButton from '@components/Button/OutlinedButton';
 import EmailAuthInput from '@components/Input/EmailAuthInput';
 import TimerInput from '@components/Input/TimerInput';
@@ -102,7 +102,7 @@ const SignUpThirdInputSection = ({ signUpData }: SignUpThirdInputSectionProps) =
         rules={{
           required: COMMON.error.required,
           pattern: {
-            value: emailRegex,
+            value: REGEX.email,
             message: EMAIL_MSG.error.formatError,
           },
         }}

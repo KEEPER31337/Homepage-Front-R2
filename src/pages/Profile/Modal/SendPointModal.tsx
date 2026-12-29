@@ -4,6 +4,7 @@ import { InputLabel } from '@mui/material';
 import { useGetProfileQuery } from '@api/memberApi';
 import { useSendPointMutation } from '@api/pointApi';
 import { COMMON, SEND_POINT_MSG } from '@constants/helperText';
+import { REGEX } from '@constants/regex';
 import { useMeQuery } from '@api/meApi';
 import StandardInput from '@components/Input/StandardInput';
 import ActionModal from '@components/Modal/ActionModal';
@@ -68,7 +69,7 @@ const SendPointModal = ({ open, onClose, sendTo }: SendPointModalProps) => {
                   message: SEND_POINT_MSG.error.overMaxValue,
                 },
                 pattern: {
-                  value: /^[0-9]+$/,
+                  value: REGEX.onlyNumber,
                   message: COMMON.error.onlyNumber,
                 },
               }}

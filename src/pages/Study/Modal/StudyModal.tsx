@@ -15,6 +15,7 @@ import {
   useGetStudyQuery,
 } from '@api/studyApi';
 import { COMMON, STUDY_MSG } from '@constants/helperText';
+import { REGEX } from '@constants/regex';
 import { useMeQuery } from '@api/meApi';
 import AutoComplete, { MultiAutoCompleteValue } from '@components/Input/AutoComplete';
 import StandardInput from '@components/Input/StandardInput';
@@ -272,7 +273,7 @@ const StudyModalForm = ({
                 control={control}
                 rules={{
                   pattern: {
-                    value: /^(https:\/\/github.com)/,
+                    value: REGEX.githubLink,
                     message: STUDY_MSG.error.onlyGitLink,
                   },
                 }}
@@ -302,7 +303,7 @@ const StudyModalForm = ({
                 control={control}
                 rules={{
                   pattern: {
-                    value: /^(https:\/\/)/,
+                    value: REGEX.httpsLink,
                     message: COMMON.error.onlyHttps,
                   },
                 }}
@@ -347,7 +348,7 @@ const StudyModalForm = ({
                 control={control}
                 rules={{
                   pattern: {
-                    value: /^(https:\/\/)/,
+                    value: REGEX.httpsLink,
                     message: COMMON.error.onlyHttps,
                   },
                 }}

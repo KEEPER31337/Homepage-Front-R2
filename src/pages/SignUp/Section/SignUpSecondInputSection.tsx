@@ -7,6 +7,7 @@ import { SignUpInfo } from '@api/dto';
 import { signUpKeys, useCheckStudentIdDuplicationQuery } from '@api/signUpApi';
 import { STUDENT_ID } from '@constants/apiResponseMessage';
 import { COMMON, NAME_MSG } from '@constants/helperText';
+import { REGEX } from '@constants/regex';
 import FilledButton from '@components/Button/FilledButton';
 import OutlinedButton from '@components/Button/OutlinedButton';
 import StandardDatePicker from '@components/DatePicker/StandardDatePicker';
@@ -82,7 +83,7 @@ const SignUpSecondInputSection = ({ onNext }: SignUpSecondInputSectionProps) => 
             message: COMMON.error.maxLength(NAME_MAX_LENGTH),
           },
           pattern: {
-            value: /^[가-힣a-zA-Z]{1,20}$/,
+            value: REGEX.name,
             message: NAME_MSG.error.formatError,
           },
         }}
@@ -99,7 +100,7 @@ const SignUpSecondInputSection = ({ onNext }: SignUpSecondInputSectionProps) => 
         rules={{
           required: COMMON.error.required,
           pattern: {
-            value: /^[0-9]+$/,
+            value: REGEX.onlyNumber,
             message: COMMON.error.onlyNumber,
           },
         }}
