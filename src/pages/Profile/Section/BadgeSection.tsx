@@ -1,33 +1,25 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Tooltip } from '@mui/material';
-import { Role, RoleInfo } from '@api/dto';
+import { Role } from '@api/dto';
 import { roles, types } from '@constants/duty';
 import { MEMBER_ROLE_PREFIX, MEMBER_ROLE } from '@constants/member';
 
-interface FollowListProps {
+interface BadgeSectionProps {
   memberType: string;
   memberJobs: Role[];
 }
 
-const BadgeSection = ({ memberType, memberJobs }: FollowListProps) => {
-  const [MemberJobInfo, setMemberJobInfo] = useState<RoleInfo[]>([]);
-
-  useEffect(() => {
-    const updatedMemberJobInfo = memberJobs
-      .filter((job) => job !== MEMBER_ROLE.회원 && job !== MEMBER_ROLE.출제자)
-      .map((job) => {
-        const filteredRole = roles.find((role) => role.name === job);
-        return {
-          name: filteredRole?.name,
-          img: filteredRole?.img,
-        };
-      });
-    setMemberJobInfo(updatedMemberJobInfo as RoleInfo[]);
-  }, [memberType, memberJobs]);
+const BadgeSection = ({ memberType, memberJobs }: BadgeSectionProps) => {
+  const memberJobInfos = memberJobs
+    .filter((job) => job !== MEMBER_ROLE.회원 && job !== MEMBER_ROLE.출제자)
+    .flatMap((job) => {
+      const matchedRole = roles.find((role) => role.name === job);
+      return matchedRole ? [matchedRole] : [];
+    });
 
   return (
     <div className="flex h-8 flex-wrap items-center space-x-2 overflow-y-auto md:h-10">
-      {MemberJobInfo.map((job: RoleInfo) => (
+      {memberJobInfos.map((job) => (
         <Tooltip key={job.name} title={job.name.replace(MEMBER_ROLE_PREFIX, '')} placement="top">
           <img src={job.img} alt="" className="h-8 w-8 md:h-10 md:w-10" />
         </Tooltip>

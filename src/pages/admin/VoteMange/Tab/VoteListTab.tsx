@@ -43,13 +43,13 @@ const VoteListTab = () => {
 
     return (
       <div className="flex flex-wrap gap-2">
-        {memberIds.map((memberId, memberIndex) => {
+        {memberIds.map((memberId) => {
           const member = membersById.get(memberId);
           const label = member
             ? `${member.generation}기_${member.realName} (ID_${memberId})`
             : `조회 없음 (ID_${memberId})`;
 
-          return <Chip className="!rounded" key={`${voteId}-${memberId}-${memberIndex}`} label={label} />;
+          return <Chip className="!rounded" key={`${voteId}-${memberId}`} label={label} />;
         })}
       </div>
     );

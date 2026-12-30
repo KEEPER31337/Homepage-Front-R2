@@ -6,7 +6,19 @@ import { Typography } from '@mui/material';
 import { VscNewFile } from 'react-icons/vsc';
 import { FileInfo } from '@api/dto';
 import { FILE, MAX_FILE_SIZE } from '@constants/apiResponseMessage';
-import FileUploadListTable from './FileUploadList';
+import FileUploadListTable, { FileUploadListItem } from './FileUploadList';
+
+let nextUploadFileKey = 0;
+const uploadFileKeyMap = new WeakMap<File, number>();
+
+const getUploadFileKey = (file: File) => {
+  const existingKey = uploadFileKeyMap.get(file);
+  if (existingKey !== undefined) return existingKey;
+
+  nextUploadFileKey += 1;
+  uploadFileKeyMap.set(file, nextUploadFileKey);
+  return nextUploadFileKey;
+};
 
 interface FileUploaderProps {
   existingFiles?: FileInfo[];
@@ -22,6 +34,9 @@ const FileUploader = ({
   setFileIdsToDelete,
 }: FileUploaderProps) => {
   const onDrop = (acceptedFiles: File[]) => {
+    acceptedFiles.forEach((file) => {
+      getUploadFileKey(file);
+    });
     setFilesToAdd((prevFiles) => [...prevFiles, ...acceptedFiles]);
   };
 
@@ -65,22 +80,34 @@ const FileUploader = ({
     },
   });
 
-  const handleDeleteUploadFileClick = (fileName: string, fileId?: number) => {
-    if (fileId && setFileIdsToDelete) {
+  const handleDeleteUploadFileClick = ({ fileId, file: targetUploadFile }: FileUploadListItem) => {
+    if (fileId !== undefined && setFileIdsToDelete) {
       setFileIdsToDelete((prevFileIds) => [...prevFileIds, fileId]);
       return;
     }
 
-    setFilesToAdd((prevFiles) => prevFiles.filter((file) => file.name !== fileName));
+    setFilesToAdd((prevFiles) => prevFiles.filter((file) => file !== targetUploadFile));
   };
+
+  const uploadFileList: FileUploadListItem[] = [
+    ...existingFiles.map((file) => ({
+      key: `existing-${file.fileId}`,
+      name: file.name,
+      size: file.size,
+      fileId: file.fileId,
+    })),
+    ...filesToAdd.map((file) => ({
+      key: `new-${getUploadFileKey(file)}`,
+      name: file.name,
+      size: file.size,
+      file,
+    })),
+  ];
 
   return (
     <div className="space-y-4">
-      {existingFiles.length + filesToAdd.length > 0 && (
-        <FileUploadListTable
-          files={[...existingFiles, ...filesToAdd]}
-          onDeleteButtonClick={handleDeleteUploadFileClick}
-        />
+      {uploadFileList.length > 0 && (
+        <FileUploadListTable files={uploadFileList} onDeleteButtonClick={handleDeleteUploadFileClick} />
       )}
       <div
         {...getRootProps()}

@@ -37,7 +37,7 @@ const FileViewer = ({ files, onRowClick }: FileViewerProps) => {
           {files.map((file) => (
             <TableRow
               className={`${onRowClick && 'hover:cursor-pointer hover:brightness-[.8] hover:drop-shadow-none'}`}
-              key={file.name}
+              key={file.fileId}
               onClick={onRowClick ? () => onRowClick(file.fileId, file.name) : undefined}
             >
               <TableCell>

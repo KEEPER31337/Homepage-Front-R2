@@ -18,7 +18,7 @@ const TurnInfoBoard = ({ isWin, results, round }: TurnInfoBoardProps) => {
   return (
     <div className="mb-4">
       {renderList.map((status, index) => (
-        /* eslint-disable react/no-array-index-key */
+        // eslint-disable-next-line react/no-array-index-key
         <TurnInfoCard key={index} index={index + 1} result={results?.[index]} status={status} />
       ))}
     </div>

@@ -188,7 +188,7 @@ const Rank = () => {
               (continuousAttendRank.length > 0 ? (
                 continuousAttendRank.map((item, index) => (
                   <TopCard<ContinuousAttendRankInfo>
-                    key={item.rank}
+                    key={item.memberId}
                     item={item}
                     message={`${item.continuousDay}일째 개근`}
                     index={index}

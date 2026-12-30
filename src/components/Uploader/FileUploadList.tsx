@@ -14,9 +14,17 @@ import {
 import { VscTrash } from 'react-icons/vsc';
 import { formatFileSize } from '@utils/converter';
 
+export interface FileUploadListItem {
+  key: string;
+  name: string;
+  size: number;
+  fileId?: number;
+  file?: File;
+}
+
 interface FileUploadListTableProps {
-  files: { name: string; size: number; fileId?: number }[];
-  onDeleteButtonClick: (fileName: string, fileId?: number) => void;
+  files: FileUploadListItem[];
+  onDeleteButtonClick: (file: FileUploadListItem) => void;
 }
 
 const FileUploadListTable = ({ files, onDeleteButtonClick }: FileUploadListTableProps) => {
@@ -35,14 +43,14 @@ const FileUploadListTable = ({ files, onDeleteButtonClick }: FileUploadListTable
         </TableHead>
         <TableBody>
           {files.map((file) => (
-            <TableRow key={file.name}>
+            <TableRow key={file.key}>
               <TableCell>
                 <Typography className="w-72 truncate sm:w-full">{file.name}</Typography>
                 {isMobile && <Typography variant="small">{formatFileSize(file.size)}</Typography>}
               </TableCell>
               {!isMobile && <TableCell>{formatFileSize(file.size)}</TableCell>}
               <TableCell>
-                <IconButton onClick={() => onDeleteButtonClick(file.name, file.fileId)}>
+                <IconButton onClick={() => onDeleteButtonClick(file)}>
                   <VscTrash size={20} className="fill-subRed" />
                 </IconButton>
               </TableCell>
