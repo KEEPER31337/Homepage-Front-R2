@@ -22,11 +22,11 @@ const useGetGameInfoQuery = () => {
 
 type BaseballStatus = { status: GameStatus; baseballPerDay: number };
 
-const useGetBaseBallStatusQuery = () => {
-  const fetcher = () => axios.get('/game/baseball/status').then(({ data }) => data);
-
-  return useQuery<BaseballStatus>({ queryKey: baseballKeys.status, queryFn: fetcher });
-};
+const useGetBaseBallStatusQuery = () =>
+  useQuery<BaseballStatus>({
+    queryKey: baseballKeys.status,
+    queryFn: ({ signal }) => axios.get<BaseballStatus>('/game/baseball/status', { signal }).then(({ data }) => data),
+  });
 
 const useGameStartMutation = () => {
   const { handleError } = useApiError({
@@ -43,7 +43,8 @@ const useGameStartMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: fetcher,
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
+      await queryClient.cancelQueries({ queryKey: baseballKeys.status, exact: true });
       queryClient.setQueryData<BaseballStatus>(baseballKeys.status, (previous) =>
         previous ? { ...previous, status: 'PLAYING' } : previous,
       );

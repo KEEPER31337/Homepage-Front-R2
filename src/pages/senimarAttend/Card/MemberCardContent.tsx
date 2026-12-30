@@ -14,13 +14,12 @@ interface ErrorResponse {
 const MemberCardContent = ({ seminarId }: { seminarId: number }) => {
   const { data: seminarData } = useGetSeminarInfoQuery(seminarId);
   const { data: availableSeminarData } = useGetAvailableSeminarInfoQuery();
-  const { mutate: attend, data: attendData, error } = useAttendSeminarMutation(seminarId);
+  const { mutate: attend, error } = useAttendSeminarMutation(seminarId);
 
   const [inputCode, setInputCode] = useState('');
 
   const unableSeminar = !availableSeminarData?.id || availableSeminarData.id !== seminarData?.id;
-  const submittedStatus = attendData?.data.statusType;
-  const attendStatus = submittedStatus && submittedStatus !== 'PERSONAL' ? submittedStatus : seminarData?.statusType;
+  const attendStatus = seminarData?.statusType;
   const errorMessage = isAxiosError<ErrorResponse>(error) ? error.response?.data?.message : undefined;
   const incorrectCodeMsg = errorMessage?.slice(errorMessage.indexOf(':') + 1).trim();
 
