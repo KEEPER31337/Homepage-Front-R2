@@ -22,8 +22,6 @@ const GamePlay = ({ isPlaying, gameInfo, initEarnablePoint }: GamePlayProps) => 
   const [isTurnStart, setIsTurnStart] = useState(true);
   const [guessNumber, setGuessNumber] = useState('');
   const isDuplicated = guessNumber.length !== new Set(guessNumber).size;
-  const [gameResults, setGameResults] = useState<(ResultInfo | null)[]>([]);
-  const [earnablePoint, setEarnablePoint] = useState(initEarnablePoint);
   const [turnRemainTime, setTurnRemainTime] = useState(INITIAL_TIME_PER_TURN);
   const [infoModalSetting, setInfoModalSetting] = useState<{
     type: InfoType;
@@ -33,6 +31,8 @@ const GamePlay = ({ isPlaying, gameInfo, initEarnablePoint }: GamePlayProps) => 
     result: null,
   });
   const { data: currentGameCondition, refetch: refetchCurrentGameCondition } = useGetResultQuery();
+  const gameResults = currentGameCondition?.results ?? [];
+  const earnablePoint = currentGameCondition?.earnablePoint ?? initEarnablePoint;
   const isWin = gameResults.at(-1)?.strike === gameInfo.guessNumberLength;
   const isLose = gameResults.length === gameInfo.tryCount && !isWin;
 
@@ -65,8 +65,6 @@ const GamePlay = ({ isPlaying, gameInfo, initEarnablePoint }: GamePlayProps) => 
 
   useEffect(() => {
     if (currentGameCondition) {
-      setGameResults(currentGameCondition.results);
-      setEarnablePoint(currentGameCondition.earnablePoint);
       setTurnRemainTime(currentGameCondition.remainedSecond);
     }
   }, [currentGameCondition]);
@@ -105,6 +103,7 @@ const GamePlay = ({ isPlaying, gameInfo, initEarnablePoint }: GamePlayProps) => 
           infoType={infoModalSetting.type}
           result={infoModalSetting.result}
           onClose={() => {
+            setTurnRemainTime(INITIAL_TIME_PER_TURN);
             setIsTurnStart(true);
           }}
         />

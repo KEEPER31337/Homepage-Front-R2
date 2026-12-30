@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Navigate, useParams, useRoutes } from 'react-router-dom';
 import useCheckAuth from '@hooks/useCheckAuth';
 import StandardTab from '@components/Tab/StandardTab';
@@ -12,7 +12,7 @@ import BookTab from './Tab/BookTab/BookTab';
 import PointTab from './Tab/PointTab/PointTab';
 
 const Profile = () => {
-  const { memberId } = useParams();
+  const { memberId, '*': currentTab } = useParams();
   const profileId = Number(memberId) || 0;
 
   const { checkIsMyId } = useCheckAuth();
@@ -32,14 +32,7 @@ const Profile = () => {
     { path: '*', element: <Navigate to="attendance" replace /> },
   ]);
 
-  const [tab, setTab] = useState(0);
-
-  const currentTab = useParams()['*'];
-
-  useEffect(() => {
-    const selectedTab = tabList.find((tabItem) => tabItem.url === currentTab)?.id || 0;
-    setTab(selectedTab);
-  }, [currentTab]);
+  const tab = tabList.find((tabItem) => tabItem.url === currentTab)?.id ?? 0;
 
   return (
     <div className="flex w-full flex-col justify-start sm:mb-40 sm:mt-header xl:flex-row xl:justify-center">
@@ -49,7 +42,7 @@ const Profile = () => {
       <div className="flex w-full max-w-container flex-col xl:h-full">
         {checkIsMyId(profileId) ? (
           <>
-            <StandardTab options={tabList} tab={tab} setTab={setTab} />
+            <StandardTab options={tabList} tab={tab} />
             <div className="mt-4 flex h-full border border-subGray p-4">{panels}</div>
           </>
         ) : (

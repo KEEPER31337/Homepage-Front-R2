@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Collapse, Fab } from '@mui/material';
 import { VscAdd, VscDash } from 'react-icons/vsc';
 import backgroundGalaxyImage from '@assets/home/background_galaxy.png';
@@ -10,30 +10,23 @@ import Intro from './Intro';
 import Trendings from './Trendings';
 
 const Home = () => {
-  const { data: member } = useMeQuery();
+  const { data: member, isPending } = useMeQuery();
 
-  const [isAboutExpended, setIsAboutExpended] = useState(true);
+  const [expandedByMember, setExpandedByMember] = useState(false);
+  const isAboutExpanded = expandedByMember || (!isPending && !member);
 
   const aboutStartRef = useRef<HTMLDivElement>(null);
   const mainStartRef = useRef<HTMLDivElement>(null);
 
-  const handleAboutExpendClick = () => {
-    if (isAboutExpended) {
+  const handleAboutToggle = () => {
+    if (isAboutExpanded) {
       mainStartRef.current?.scrollIntoView({ behavior: 'smooth' });
     } else {
       aboutStartRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
 
-    setIsAboutExpended((prev) => !prev);
+    setExpandedByMember((prev) => !prev);
   };
-
-  useEffect(() => {
-    if (!member) {
-      setIsAboutExpended(true);
-      return;
-    }
-    setIsAboutExpended(false);
-  }, [member]);
 
   return (
     <div
@@ -42,13 +35,13 @@ const Home = () => {
       style={{ backgroundImage: `url(${backgroundGalaxyImage})` }}
     >
       <Intro />
-      <Collapse ref={aboutStartRef} in={isAboutExpended}>
+      <Collapse ref={aboutStartRef} in={isAboutExpanded}>
         <Activity />
       </Collapse>
-      <Collapse in={isAboutExpended} style={{ transitionDelay: isAboutExpended ? '500ms' : '0ms' }}>
+      <Collapse in={isAboutExpanded} style={{ transitionDelay: isAboutExpanded ? '500ms' : '0ms' }}>
         <Excellence />
       </Collapse>
-      <Collapse in={isAboutExpended} style={{ transitionDelay: isAboutExpended ? '500ms' : '0ms' }}>
+      <Collapse in={isAboutExpanded} style={{ transitionDelay: isAboutExpanded ? '500ms' : '0ms' }}>
         <History />
       </Collapse>
       <Trendings />
@@ -58,9 +51,9 @@ const Home = () => {
           size="medium"
           color="secondary"
           className="!fixed bottom-5 right-5"
-          onClick={handleAboutExpendClick}
+          onClick={handleAboutToggle}
         >
-          {isAboutExpended ? (
+          {isAboutExpanded ? (
             <>
               <VscDash className="mr-2" />
               소개글 접기

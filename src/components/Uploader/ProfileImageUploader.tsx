@@ -1,14 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Avatar, Typography } from '@mui/material';
 import { MdOutlineAddPhotoAlternate } from 'react-icons/md';
-import { getServerImgUrl } from '@utils/converter';
 import CommonAvatar from '@components/Avatar/CommonAvatar';
 import WarningModal from '@components/Modal/WarningModal';
+import useThumbnailPreview from './useThumbnailPreview';
 
 interface ProfileImageUploaderProps {
   title?: string;
-  isEdit: boolean;
   userId: number;
   thumbnailPath: string | null;
   setThumbnail: React.Dispatch<Blob | null>;
@@ -23,32 +22,18 @@ interface ImageWarningInfo {
 }
 
 const ProfileImageUploader = ({
-  isEdit,
   userId,
   thumbnailPath,
   setThumbnail,
   setIsThumbnailChanged,
 }: ProfileImageUploaderProps) => {
   const MAX_IMAGE_COUNT = 1;
-  const [thumbnailBase64, setThumbnailBase64] = useState<string>();
+  const { thumbnailSrc, onDrop, handleToDefaultImageClick } = useThumbnailPreview({
+    thumbnailPath,
+    setThumbnail,
+    setIsThumbnailChanged,
+  });
   const [openWarning, setOpenWarning] = useState<ImageWarningInfo>({ isOpen: false, type: 'Multiple' });
-
-  const onDrop = (acceptedFiles: File[]) => {
-    if (setIsThumbnailChanged) setIsThumbnailChanged(true);
-    setThumbnailBase64('');
-    acceptedFiles.forEach((file: File) => {
-      setThumbnail(file);
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onloadend = () => {
-        const base64 = reader.result;
-        if (base64) {
-          const base64Sub = base64.toString();
-          setThumbnailBase64(base64Sub);
-        }
-      };
-    });
-  };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -65,18 +50,6 @@ const ProfileImageUploader = ({
     },
   });
 
-  const handleToDefaultImageClick = () => {
-    if (setIsThumbnailChanged) setIsThumbnailChanged(true);
-    setThumbnailBase64('');
-    setThumbnail(null);
-  };
-
-  useEffect(() => {
-    if (isEdit && thumbnailPath) {
-      setThumbnailBase64(getServerImgUrl(thumbnailPath));
-    }
-  }, [isEdit, thumbnailPath]);
-
   return (
     <div className="relative flex h-full flex-col space-y-[10px]">
       <WarningModal
@@ -92,14 +65,14 @@ const ProfileImageUploader = ({
 
       <div
         {...getRootProps()}
-        className={` ${isDragActive ? 'bg-pointBlue/30' : ''} ${thumbnailBase64 ? '' : 'border-2'} relative flex h-full items-center justify-center rounded-full border-dashed !border-pointBlue/30 hover:opacity-70`}
+        className={` ${isDragActive ? 'bg-pointBlue/30' : ''} ${thumbnailSrc ? '' : 'border-2'} relative flex h-full items-center justify-center rounded-full border-dashed !border-pointBlue/30 hover:opacity-70`}
       >
         <input {...getInputProps()} />
-        {thumbnailBase64 ? (
+        {thumbnailSrc ? (
           <Avatar
             sx={{ width: 'inherit', height: 'inherit' }}
             className={`${isDragActive ? 'opacity-50' : ''} !absolute inset-0 -z-10 m-auto`}
-            src={thumbnailBase64}
+            src={thumbnailSrc}
           />
         ) : (
           <div className="flex items-center text-pointBlue/70">

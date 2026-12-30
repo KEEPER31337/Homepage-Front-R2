@@ -79,7 +79,6 @@ const SettingUploadModal = ({
     >
       <div className="mb-5 h-36">
         <ImageUploader
-          isEditMode={Boolean(editMode)}
           thumbnailPath={editMode?.post.thumbnailPath}
           setThumbnail={setThumbnail}
           setIsThumbnailChanged={setIsThumbnailChanged}

@@ -168,7 +168,6 @@ const UploadBookModal = ({ open, onClose, bookDetail }: SelectorProps) => {
         </div>
         <div className="h-[210px] w-[128px]">
           <ImageUploader
-            isEditMode
             setThumbnail={setThumbnail}
             thumbnailPath={bookDetail && bookDetail.thumbnailPath}
             setIsThumbnailChanged={setIsThumbnailChanged}

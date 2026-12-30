@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Typography } from '@mui/material';
 import { DateTime } from 'luxon';
 import { AttendSeminarInfo, MemberSeminarAttendance, AttendanceStatus } from '@api/dto';
@@ -30,21 +30,16 @@ const SeminarManage = () => {
   const addSeminarModal = useModal();
   const deleteSeminarModal = useModal();
   const editAttendanceStatusModal = useModal<AttendanceStatus>();
-  const [dynamicColumn, setDynamicColumn] = useState<Column<AttendSeminarInfo>[]>([]);
 
   const { page } = usePagination();
   const { data: seminarList } = useGetSeminarListQuery();
   const { data: attendSeminarList } = useGetAttendSeminarListMutation({ page });
 
-  useEffect(() => {
-    if (seminarList) {
-      const newColumn = seminarList.map((seminar) => ({
-        key: `date${seminar.name}` /* TODO API 변경 후 id로 적용 `date${seminar.id}` */,
-        headerName: seminar.name,
-      }));
-      setDynamicColumn(newColumn as Column<AttendSeminarInfo>[]);
-    }
-  }, [seminarList]);
+  const dynamicColumn =
+    seminarList?.map((seminar) => ({
+      key: `date${seminar.name}` as `date${number}` /* TODO API 변경 후 id로 적용 `date${seminar.id}` */,
+      headerName: seminar.name,
+    })) ?? [];
 
   const childComponent = ({ key, value }: ChildComponent<AttendSeminarInfo>) => {
     if (key.slice(0, 4) === 'date' && value) {

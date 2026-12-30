@@ -1,85 +1,36 @@
-import React, { useState } from 'react';
-import { MemberDetailInfo } from '@api/dto';
+import React from 'react';
 import Selector from '@components/Selector/Selector';
 
-type SortInfo = {
-  generation: string;
-  realName: string;
+export type SortInfo = {
+  generation: '내림차순' | '오름차순';
+  realName: '가나다순' | '역순';
 };
 
 interface SortSelectorProps {
-  memberList: MemberDetailInfo[];
-  setMemberList: React.Dispatch<React.SetStateAction<MemberDetailInfo[]>>;
+  sortInfo: SortInfo;
+  onChange: (sortInfo: SortInfo) => void;
 }
 
-const generationSearchList = [
-  {
-    id: '내림차순',
-    content: '내림차순',
-  },
-  {
-    id: '오름차순',
-    content: '오름차순',
-  },
-];
-const realNameSearchList = [
-  {
-    id: '가나다순',
-    content: '가나다순',
-  },
-  {
-    id: '역순',
-    content: '역순',
-  },
-];
+const generationOptions = ['내림차순', '오름차순'].map((id) => ({ id, content: id }));
+const realNameOptions = ['가나다순', '역순'].map((id) => ({ id, content: id }));
 
-const SortSelector = ({ memberList, setMemberList }: SortSelectorProps) => {
-  const [sortInfo, setSortInfo] = useState<SortInfo>({
-    generation: '내림차순',
-    realName: '가나다순',
-  });
-
-  const sortMemberList = ({ generation, realName }: SortInfo) => {
-    const sortedList = [...memberList]
-      .sort((a, b) => {
-        const aRealName = a.realName;
-        const bRealName = b.realName;
-        return realName === '가나다순' ? aRealName.localeCompare(bRealName) : bRealName.localeCompare(aRealName);
-      })
-      .sort((a, b) => {
-        const aGeneration = parseFloat(a.generation);
-        const bGeneration = parseFloat(b.generation);
-        return generation === '내림차순' ? bGeneration - aGeneration : aGeneration - bGeneration;
-      });
-
-    setMemberList(sortedList);
-  };
-  return (
-    <div className="mb-5 flex space-x-2">
-      <Selector
-        className="w-32"
-        label="기수"
-        value={sortInfo.generation}
-        onChange={(e) => {
-          const generationSortInfo = e.target.value as string;
-          sortMemberList({ generation: generationSortInfo, realName: sortInfo.realName });
-          setSortInfo((prev) => ({ ...prev, generation: generationSortInfo }));
-        }}
-        options={generationSearchList}
-      />
-      <Selector
-        className="w-32"
-        label="이름"
-        value={sortInfo.realName}
-        onChange={(e) => {
-          const realNameSortInfo = e.target.value as string;
-          sortMemberList({ generation: sortInfo.generation, realName: realNameSortInfo });
-          setSortInfo((prev) => ({ ...prev, realName: realNameSortInfo }));
-        }}
-        options={realNameSearchList}
-      />
-    </div>
-  );
-};
+const SortSelector = ({ sortInfo, onChange }: SortSelectorProps) => (
+  <div className="mb-5 flex space-x-2">
+    <Selector
+      className="w-32"
+      label="기수"
+      value={sortInfo.generation}
+      onChange={(e) => onChange({ ...sortInfo, generation: e.target.value as SortInfo['generation'] })}
+      options={generationOptions}
+    />
+    <Selector
+      className="w-32"
+      label="이름"
+      value={sortInfo.realName}
+      onChange={(e) => onChange({ ...sortInfo, realName: e.target.value as SortInfo['realName'] })}
+      options={realNameOptions}
+    />
+  </div>
+);
 
 export default SortSelector;

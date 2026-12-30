@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Typography } from '@mui/material';
-import { AxiosError } from 'axios';
-import { SeminarStatus } from '@api/dto';
+import { isAxiosError } from 'axios';
 import { useAttendSeminarMutation, useGetAvailableSeminarInfoQuery, useGetSeminarInfoQuery } from '@api/seminarApi';
 import FilledButton from '@components/Button/FilledButton';
 import Countdown from '../Countdown/Countdown';
@@ -14,43 +13,16 @@ interface ErrorResponse {
 
 const MemberCardContent = ({ seminarId }: { seminarId: number }) => {
   const { data: seminarData } = useGetSeminarInfoQuery(seminarId);
-  const { mutate: attend, isSuccess: isAttendSuccess, data: attendData } = useAttendSeminarMutation(seminarId);
-
-  const [incorrectCodeMsg, setIncorrectCodeMsg] = useState('ㅤ');
-  const [inputCode, setInputCode] = useState('');
-  const [attendStatus, setAttendStatus] = useState<undefined | SeminarStatus>(undefined);
-  const [isTransitionTime, setIsTransitionTime] = useState(false);
-
   const { data: availableSeminarData } = useGetAvailableSeminarInfoQuery();
-  const isValidActivityStatus = (value: SeminarStatus) => {
-    return value === 'ATTENDANCE' || value === 'LATENESS' || value === 'ABSENCE' || value === 'BEFORE_ATTENDANCE';
-  };
-  const unableSeminar = !availableSeminarData?.id || availableSeminarData?.id !== seminarData?.id;
+  const { mutate: attend, data: attendData, error } = useAttendSeminarMutation(seminarId);
 
-  useEffect(() => {
-    setAttendStatus(seminarData?.statusType);
-  }, [seminarData]);
+  const [inputCode, setInputCode] = useState('');
 
-  const handleAttendButtonClick = () => {
-    attend(inputCode, {
-      onError: (error) => {
-        const axiosError = error as AxiosError<ErrorResponse>;
-        const errorMessage = axiosError?.response?.data?.message;
-        setIncorrectCodeMsg(errorMessage?.slice((errorMessage?.indexOf(':') || 0) + 1) ?? 'ㅤ');
-      },
-    });
-  };
-
-  useEffect(() => {
-    if (isAttendSuccess && isValidActivityStatus(attendData.data.statusType)) {
-      setAttendStatus(attendData.data.statusType);
-      setIncorrectCodeMsg('ㅤ');
-    }
-  }, [isAttendSuccess]);
-
-  useEffect(() => {
-    setIncorrectCodeMsg('ㅤ');
-  }, []);
+  const unableSeminar = !availableSeminarData?.id || availableSeminarData.id !== seminarData?.id;
+  const submittedStatus = attendData?.data.statusType;
+  const attendStatus = submittedStatus && submittedStatus !== 'PERSONAL' ? submittedStatus : seminarData?.statusType;
+  const errorMessage = isAxiosError<ErrorResponse>(error) ? error.response?.data?.message : undefined;
+  const incorrectCodeMsg = errorMessage?.slice(errorMessage.indexOf(':') + 1).trim();
 
   return (
     <div className={`${unableSeminar && 'opacity-50'}`}>
@@ -72,18 +44,8 @@ const MemberCardContent = ({ seminarId }: { seminarId: number }) => {
         <div className="grid content-between text-right">
           {seminarData && (
             <>
-              <Countdown
-                startTime={seminarData.attendanceStartTime}
-                endTime={seminarData.attendanceCloseTime}
-                isTransitionTime={isTransitionTime}
-                setIsTransitionTime={setIsTransitionTime}
-              />
-              <Countdown
-                startTime={seminarData.attendanceCloseTime}
-                endTime={seminarData.latenessCloseTime}
-                isTransitionTime={isTransitionTime}
-                setIsTransitionTime={setIsTransitionTime}
-              />
+              <Countdown startTime={seminarData.attendanceStartTime} endTime={seminarData.attendanceCloseTime} />
+              <Countdown startTime={seminarData.attendanceCloseTime} endTime={seminarData.latenessCloseTime} />
             </>
           )}
         </div>
@@ -92,7 +54,7 @@ const MemberCardContent = ({ seminarId }: { seminarId: number }) => {
         {attendStatus === 'ATTENDANCE' || attendStatus === 'LATENESS' || attendStatus === 'ABSENCE' ? (
           <SeminarAttendStatus status={attendStatus} />
         ) : (
-          <FilledButton onClick={handleAttendButtonClick} disabled={unableSeminar}>
+          <FilledButton onClick={() => attend(inputCode)} disabled={unableSeminar}>
             출석
           </FilledButton>
         )}

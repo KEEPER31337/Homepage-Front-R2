@@ -12,7 +12,6 @@ const BossCardContent = ({ seminarId }: { seminarId: number }) => {
   const { data: seminarData, isLoading, isFetching } = useGetSeminarInfoQuery(seminarId);
   const [attendValue, setAttendValue] = useState<number>(5);
   const [lateAttendValue, setLateAttendValue] = useState<number>(5);
-  const [isTransitionTime, setIsTransitionTime] = useState(false);
   const { mutate: setSeminarTime, isPending } = useStartSeminarMutation(seminarId);
 
   const handleOnStartSeminar = () => {
@@ -33,7 +32,6 @@ const BossCardContent = ({ seminarId }: { seminarId: number }) => {
       <p className="mb-[14px] mt-[26px]">출석 코드</p>
       <SeminarInput
         disabled
-        helperText="ㅤ"
         setInputCode={() => null}
         inputCode={seminarData?.attendanceStartTime ? (seminarData.attendanceCode ?? '') : ''}
       />
@@ -51,18 +49,8 @@ const BossCardContent = ({ seminarId }: { seminarId: number }) => {
               </>
             ) : (
               <>
-                <Countdown
-                  startTime={seminarData.attendanceStartTime}
-                  endTime={seminarData.attendanceCloseTime}
-                  isTransitionTime={isTransitionTime}
-                  setIsTransitionTime={setIsTransitionTime}
-                />
-                <Countdown
-                  startTime={seminarData.attendanceCloseTime}
-                  endTime={seminarData.latenessCloseTime}
-                  isTransitionTime={isTransitionTime}
-                  setIsTransitionTime={setIsTransitionTime}
-                />
+                <Countdown startTime={seminarData.attendanceStartTime} endTime={seminarData.attendanceCloseTime} />
+                <Countdown startTime={seminarData.attendanceCloseTime} endTime={seminarData.latenessCloseTime} />
               </>
             ))}
         </div>
