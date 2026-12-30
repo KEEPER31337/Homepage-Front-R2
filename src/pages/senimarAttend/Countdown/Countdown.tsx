@@ -1,40 +1,40 @@
 import React, { useEffect, useState } from 'react';
-
 import { DateTime } from 'luxon';
 import TextTimer from '@components/Typography/TextTimer';
 
-interface countdownProps {
+interface CountdownProps {
   startTime: DateTime | null;
   endTime: DateTime | null;
-  isTransitionTime?: boolean;
-  setIsTransitionTime?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const Countdown = ({ startTime, endTime, isTransitionTime, setIsTransitionTime }: countdownProps) => {
-  const [text, setText] = useState<string | React.ReactElement>('--:--');
-
-  const getRenderCountdownText = () => {
-    if (setIsTransitionTime) setIsTransitionTime(false);
-    const now = DateTime.now();
-
-    if (!startTime || !endTime) {
-      return '--:--';
-    }
-    if (now < startTime) {
-      return endTime.diff(startTime).toFormat('mm:ss');
-    }
-    if (now > endTime) {
-      return '마감';
-    }
-
-    return <TextTimer expirationTime={endTime} setIsEnd={setIsTransitionTime} />;
-  };
+const ScheduledCountdown = ({ startTime, endTime }: { startTime: DateTime; endTime: DateTime }) => {
+  const [now, setNow] = useState(() => DateTime.now());
 
   useEffect(() => {
-    setText(getRenderCountdownText());
-  }, [startTime, endTime, isTransitionTime]);
+    const nextTransition = now < startTime ? startTime : now < endTime ? endTime : null;
+    if (!nextTransition) return;
 
-  return <div>{text}</div>;
+    const delay = Math.min(nextTransition.diffNow().toMillis(), 2_147_483_647);
+    const timeout = setTimeout(() => setNow(DateTime.now()), delay);
+    return () => clearTimeout(timeout);
+  }, [startTime, endTime, now]);
+
+  if (now < startTime) return <div>{endTime.diff(startTime).toFormat('mm:ss')}</div>;
+  if (now >= endTime) return <div>마감</div>;
+
+  return (
+    <div>
+      <TextTimer expirationTime={endTime} />
+    </div>
+  );
+};
+
+const Countdown = ({ startTime, endTime }: CountdownProps) => {
+  if (!startTime || !endTime) return <div>--:--</div>;
+
+  return (
+    <ScheduledCountdown key={`${startTime.toMillis()}:${endTime.toMillis()}`} startTime={startTime} endTime={endTime} />
+  );
 };
 
 export default Countdown;

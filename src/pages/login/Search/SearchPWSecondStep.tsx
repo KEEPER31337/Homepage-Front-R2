@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Divider } from '@mui/material';
 import { useChangePasswordMutation } from '@api/SearchAccountApi';
 import { CONFIRM_PASSWORD_MSG } from '@constants/helperText';
@@ -17,7 +17,6 @@ interface SearchPWSecondStepProps {
 }
 const SearchPWSecondStep = ({ setCurrentStep, firstForm }: SearchPWSecondStepProps) => {
   const { mutate: changePassword } = useChangePasswordMutation();
-  const [isSame, setIsSame] = useState<boolean>(false);
   const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/;
   const [form, setForm] = useState({
     newPassword: '',
@@ -26,7 +25,7 @@ const SearchPWSecondStep = ({ setCurrentStep, firstForm }: SearchPWSecondStepPro
   const [passwordErrorMsg, setPasswordErrorMsg] = useState('');
   const [confirmPasswordErrorMsg, setConfirmPasswordErrorMsg] = useState('');
 
-  const isSamePassword = form.newPassword === form.confirmPassword;
+  const isSamePassword = form.confirmPassword.length > 0 && form.newPassword === form.confirmPassword;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.currentTarget;
@@ -38,7 +37,6 @@ const SearchPWSecondStep = ({ setCurrentStep, firstForm }: SearchPWSecondStepPro
       setPasswordErrorMsg('');
     }
     if (name === 'confirmPassword') {
-      setIsSame(isSamePassword);
       setConfirmPasswordErrorMsg('');
     }
   };
@@ -48,10 +46,8 @@ const SearchPWSecondStep = ({ setCurrentStep, firstForm }: SearchPWSecondStepPro
     if (name === 'newPassword') {
       if (value && !passwordRegex.test(value)) setPasswordErrorMsg(CONFIRM_PASSWORD_MSG.error.formatError);
     }
-    if (name === 'confirmPassword') {
-      if (!(value.length > 0 && isSame)) {
-        setConfirmPasswordErrorMsg(CONFIRM_PASSWORD_MSG.error.mismatch);
-      }
+    if (name === 'confirmPassword' && !isSamePassword) {
+      setConfirmPasswordErrorMsg(CONFIRM_PASSWORD_MSG.error.mismatch);
     }
   };
 
@@ -72,11 +68,6 @@ const SearchPWSecondStep = ({ setCurrentStep, firstForm }: SearchPWSecondStepPro
       );
     }
   };
-
-  useEffect(() => {
-    if (!isSame && form.confirmPassword.length <= 0) return;
-    setIsSame(isSamePassword);
-  }, [form.newPassword, form.confirmPassword]);
 
   return (
     <>
@@ -112,8 +103,8 @@ const SearchPWSecondStep = ({ setCurrentStep, firstForm }: SearchPWSecondStepPro
             value={form.confirmPassword}
             onChange={handleChange}
             onBlur={handleBlur}
-            error={Boolean(confirmPasswordErrorMsg)}
-            helperText={confirmPasswordErrorMsg || (isSame && CONFIRM_PASSWORD_MSG.success.match)}
+            error={!isSamePassword && Boolean(confirmPasswordErrorMsg)}
+            helperText={isSamePassword ? CONFIRM_PASSWORD_MSG.success.match : confirmPasswordErrorMsg}
           />
         </div>
       </div>

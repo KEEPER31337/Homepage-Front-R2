@@ -5,12 +5,12 @@ import { Tab, Tabs } from '@mui/material';
 interface StandardTabProps {
   options: { id: number; label: string; url?: string }[];
   tab: number;
-  setTab: React.Dispatch<React.SetStateAction<number>>;
+  setTab?: React.Dispatch<React.SetStateAction<number>>;
 }
 
 const StandardTab = ({ options, tab, setTab }: StandardTabProps) => {
   const handleChange = (event: React.SyntheticEvent, newTab: number) => {
-    setTab(newTab);
+    setTab?.(newTab);
   };
 
   return (

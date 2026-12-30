@@ -229,7 +229,6 @@ const StudyModalForm = ({
           </Stack>
           <div className="h-40 w-32 self-center sm:self-start">
             <ImageUploader
-              isEditMode
               thumbnailPath={selectedStudy?.thumbnailPath}
               setThumbnail={setThumbnail}
               setIsThumbnailChanged={setIsThumbnailChanged}

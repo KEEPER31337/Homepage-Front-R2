@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 
 interface CountdownBarProps {
   isTurnStart: boolean;
@@ -8,38 +8,22 @@ interface CountdownBarProps {
 }
 
 const CountdownBar = ({ isTurnStart, initialTimePerTurn, turnRemainTime, setTurnRemainTime }: CountdownBarProps) => {
-  const interval = useRef<ReturnType<typeof setInterval> | null>(null);
-  const countPercentage = ((turnRemainTime - 1) / (initialTimePerTurn - 1)) * 100;
-  const [animation, setAnimation] = useState('transition-all duration-1000 ease-linear');
-
-  const countdownStart = React.useCallback(() => {
-    if (!interval.current) {
-      interval.current = setInterval(() => {
-        setTurnRemainTime((cnt) => cnt - 1);
-      }, 1000);
-    }
-  }, [setTurnRemainTime]);
-
-  const countdownStop = React.useCallback(() => {
-    if (interval.current) {
-      clearInterval(interval.current);
-      interval.current = null;
-    }
-  }, []);
+  const isCountingDown = isTurnStart && turnRemainTime > 0;
+  const countPercentage = (Math.max(turnRemainTime - 1, 0) / (initialTimePerTurn - 1)) * 100;
+  const animation =
+    turnRemainTime === 0 || turnRemainTime === initialTimePerTurn
+      ? 'transition-none'
+      : 'transition-all duration-1000 ease-linear';
 
   useEffect(() => {
-    if (turnRemainTime === 0) {
-      countdownStop();
-      setAnimation('transition-none');
-    } else if (turnRemainTime === initialTimePerTurn) setAnimation('transition-all duration-1000 ease-linear');
-  }, [turnRemainTime, initialTimePerTurn, countdownStop]);
+    if (!isCountingDown) return;
 
-  useEffect(() => {
-    if (isTurnStart === true) {
-      setTurnRemainTime(initialTimePerTurn);
-      countdownStart();
-    } else countdownStop();
-  }, [isTurnStart, initialTimePerTurn, setTurnRemainTime, countdownStart, countdownStop]);
+    const interval = setInterval(() => {
+      setTurnRemainTime((remaining) => Math.max(remaining - 1, 0));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isCountingDown, setTurnRemainTime]);
 
   return (
     <div>

@@ -27,7 +27,11 @@ const SeminarCardContent = ({ seminarId }: { seminarId: number }) => {
   const showBossCard =
     seminarData && authorizedMember && (!seminarData.attendanceStartTime || seminarData.starterId === member?.memberId);
 
-  return showBossCard ? <BossCardContent seminarId={seminarId} /> : <MemberCardContent seminarId={seminarId} />;
+  return showBossCard ? (
+    <BossCardContent seminarId={seminarId} />
+  ) : (
+    <MemberCardContent key={seminarId} seminarId={seminarId} />
+  );
 };
 
 const SeminarAttend = () => {

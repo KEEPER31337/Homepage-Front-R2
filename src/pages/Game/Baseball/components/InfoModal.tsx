@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect, useEffectEvent } from 'react';
 import { ResultInfo } from '../api/baseballDto';
 
 export type InfoType = 'next' | 'result';
@@ -26,23 +26,12 @@ const InfoModal = ({ onClose, infoType, result }: InfoModalProps) => {
     },
   };
 
-  const [count, setCount] = useState(3);
-  const interval = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const closeModal = useEffectEvent(onClose);
 
   useEffect(() => {
-    interval.current = setInterval(() => {
-      setCount((cnt) => cnt - 1);
-    }, 1000);
-
-    return () => clearInterval(interval.current);
+    const timeout = setTimeout(() => closeModal(), 2000);
+    return () => clearTimeout(timeout);
   }, []);
-
-  useEffect(() => {
-    if (count === 1) {
-      clearInterval(interval.current);
-      onClose();
-    }
-  }, [count, onClose]);
 
   return (
     <div className="absolute left-0 top-0 z-20 flex h-full w-full items-center justify-center bg-black/50 p-5">

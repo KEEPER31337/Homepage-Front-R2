@@ -22,8 +22,6 @@ const GamePlay = ({ isPlaying, gameInfo, initEarnablePoint }: GamePlayProps) => 
   const [isTurnStart, setIsTurnStart] = useState(true);
   const [guessNumber, setGuessNumber] = useState('');
   const isDuplicated = guessNumber.length !== new Set(guessNumber).size;
-  const [gameResults, setGameResults] = useState<(ResultInfo | null)[]>([]);
-  const [earnablePoint, setEarnablePoint] = useState(initEarnablePoint);
   const [turnRemainTime, setTurnRemainTime] = useState(INITIAL_TIME_PER_TURN);
   const [infoModalSetting, setInfoModalSetting] = useState<{
     type: InfoType;
@@ -33,8 +31,11 @@ const GamePlay = ({ isPlaying, gameInfo, initEarnablePoint }: GamePlayProps) => 
     result: null,
   });
   const { data: currentGameCondition, refetch: refetchCurrentGameCondition } = useGetResultQuery();
+  const gameResults = currentGameCondition?.results ?? [];
+  const earnablePoint = currentGameCondition?.earnablePoint ?? initEarnablePoint;
   const isWin = gameResults.at(-1)?.strike === gameInfo.guessNumberLength;
   const isLose = gameResults.length === gameInfo.tryCount && !isWin;
+  const isGameOver = isWin || isLose;
 
   const AuthInputRef = useRef<AuthCodeRef>(null);
   const { mutate: guess } = useGuessMutation();
@@ -53,7 +54,7 @@ const GamePlay = ({ isPlaying, gameInfo, initEarnablePoint }: GamePlayProps) => 
   };
 
   useEffect(() => {
-    if (isPlaying && turnRemainTime === 0) {
+    if (isPlaying && !isGameOver && turnRemainTime === 0) {
       setInfoModalSetting({
         type: 'next',
         result: null,
@@ -61,12 +62,10 @@ const GamePlay = ({ isPlaying, gameInfo, initEarnablePoint }: GamePlayProps) => 
       refetchCurrentGameCondition();
       setIsTurnStart(false);
     }
-  }, [isPlaying, refetchCurrentGameCondition, turnRemainTime]);
+  }, [isPlaying, isGameOver, refetchCurrentGameCondition, turnRemainTime]);
 
   useEffect(() => {
     if (currentGameCondition) {
-      setGameResults(currentGameCondition.results);
-      setEarnablePoint(currentGameCondition.earnablePoint);
       setTurnRemainTime(currentGameCondition.remainedSecond);
     }
   }, [currentGameCondition]);
@@ -76,13 +75,13 @@ const GamePlay = ({ isPlaying, gameInfo, initEarnablePoint }: GamePlayProps) => 
       <PointInfo earnablePoint={earnablePoint} />
       <div className="mt-6 space-y-8 md:mt-4 md:space-y-6">
         <CountdownBar
-          isTurnStart={!isWin && !isLose && isTurnStart}
+          isTurnStart={!isGameOver && isTurnStart}
           initialTimePerTurn={INITIAL_TIME_PER_TURN}
           turnRemainTime={turnRemainTime}
           setTurnRemainTime={setTurnRemainTime}
         />
         <TurnInfoBoard isWin={isWin} results={gameResults} round={gameInfo.tryCount} />
-        {!isWin && !isLose && (
+        {!isGameOver && (
           <div className="flex items-center space-x-4">
             <NumberInput
               AuthInputRef={AuthInputRef}
@@ -105,6 +104,7 @@ const GamePlay = ({ isPlaying, gameInfo, initEarnablePoint }: GamePlayProps) => 
           infoType={infoModalSetting.type}
           result={infoModalSetting.result}
           onClose={() => {
+            if (!isGameOver) setTurnRemainTime(INITIAL_TIME_PER_TURN);
             setIsTurnStart(true);
           }}
         />

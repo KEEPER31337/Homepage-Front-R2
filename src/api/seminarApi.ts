@@ -86,13 +86,16 @@ const useStartSeminarMutation = (id: number) => {
 };
 
 const useAttendSeminarMutation = (id: number) => {
+  const queryClient = useQueryClient();
   const fetcher = (attendanceCode: string) =>
     axios.patch<AttendResponseData>(`/seminars/${id}/attendances`, { attendanceCode });
 
   return useMutation({
     mutationFn: fetcher,
-    onSuccess: (response) => {
-      return response.data;
+    onSuccess: ({ data }) => {
+      queryClient.setQueryData<SeminarCardInfo>(seminarKeys.getSeminar({ id }), (seminar) =>
+        seminar ? { ...seminar, statusType: data.statusType } : seminar,
+      );
     },
   });
 };

@@ -16,10 +16,7 @@ import BannerSection from './Section/BannerSection';
 import CommentSection from './Section/CommentSection';
 import PostSection from './Section/PostSection';
 
-const BoardView = () => {
-  const { postId: postIdStr } = useParams();
-  const postId = Number(postIdStr);
-
+const BoardViewContent = ({ postId }: { postId: number }) => {
   const [secretPostModalOpen, setSecretPostModalOpen] = useState(false);
   const [password, setPassword] = useState<string>();
   const [warningDeductPointModalOpen, setWarningDeductPointModalOpen] = useState(false);
@@ -46,17 +43,6 @@ const BoardView = () => {
 
     setSecretPostModalOpen(true);
   }, [isSecretPost]);
-
-  useEffect(() => {
-    return () => {
-      setPassword(undefined);
-    };
-  }, [postId]);
-
-  useEffect(() => {
-    setHasExamFilesAccess(null);
-    setWarningDeductPointModalOpen(false);
-  }, [postId]);
 
   useEffect(() => {
     if (!isExamRegularPost || hasExamFilesAccess !== null) return;
@@ -122,6 +108,12 @@ const BoardView = () => {
       <SecretPostModal setPassword={setPassword} open={secretPostModalOpen} setOpen={setSecretPostModalOpen} />
     </div>
   );
+};
+
+const BoardView = () => {
+  const { postId } = useParams();
+
+  return <BoardViewContent key={postId} postId={Number(postId)} />;
 };
 
 export default BoardView;

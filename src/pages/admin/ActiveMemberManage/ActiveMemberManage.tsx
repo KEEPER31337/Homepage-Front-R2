@@ -1,35 +1,43 @@
-import React, { useEffect, useState } from 'react';
-import { MemberDetailInfo } from '@api/dto';
+import React, { useState } from 'react';
 import { useGetMembersQuery } from '@api/memberApi';
 import { MultiAutoCompleteValue } from '@components/Input/AutoComplete';
 import PageTitle from '@components/Typography/PageTitle';
 import MemberTypeChangeButton from './Button/MemberTypeChangeButton';
 import MemberTypeChangeInput from './Input/MemberTypeChangeInput';
 import MemberTypeSection from './Section/MemberTypeSection';
-import SortSelector from './Selector/SortSelector';
+import SortSelector, { type SortInfo } from './Selector/SortSelector';
 
 const ActiveMemberManage = () => {
   const [selectedMemberList, setSelectedMemberList] = useState<MultiAutoCompleteValue>([]);
-  const [memberList, setMemberList] = useState<MemberDetailInfo[]>([]);
+  const [sortInfo, setSortInfo] = useState<SortInfo>({
+    generation: '내림차순',
+    realName: '가나다순',
+  });
 
-  const { data: members } = useGetMembersQuery();
+  const { data: members = [] } = useGetMembersQuery();
 
-  useEffect(() => {
-    if (members) setMemberList(members);
-  }, [members]);
+  const sortedMembers = members.toSorted((a, b) => {
+    const generationDiff = parseFloat(a.generation) - parseFloat(b.generation);
+    if (generationDiff !== 0) {
+      return sortInfo.generation === '내림차순' ? -generationDiff : generationDiff;
+    }
+
+    const nameDiff = a.realName.localeCompare(b.realName);
+    return sortInfo.realName === '가나다순' ? nameDiff : -nameDiff;
+  });
 
   return (
     <div>
       <PageTitle>활동 인원 관리</PageTitle>
-      <SortSelector memberList={memberList} setMemberList={setMemberList} />
+      <SortSelector sortInfo={sortInfo} onChange={setSortInfo} />
       <MemberTypeSection
-        memberList={memberList}
+        memberList={sortedMembers}
         selectedMemberList={selectedMemberList}
         setSelectedMemberList={setSelectedMemberList}
       />
       <div className="flex w-full flex-col sm:flex-row">
         <MemberTypeChangeInput
-          memberList={memberList}
+          memberList={members}
           selectedMemberList={selectedMemberList}
           setSelectedMemberList={setSelectedMemberList}
         />

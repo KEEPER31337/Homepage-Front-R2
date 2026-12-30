@@ -54,7 +54,6 @@ const EditProfileModal = ({ profileInfo, open, onClose }: EditProfileModalProps)
       <Stack direction={{ sm: 'column', md: 'row' }} spacing={4} justifyContent="space-between" alignItems="center">
         <div className="mx-auto my-6 h-52 w-52 rounded-full md:mb-0">
           <ProfileImageUploader
-            isEdit
             userId={profileInfo.id}
             thumbnailPath={profileInfo.thumbnailPath}
             setThumbnail={setThumbnail}
