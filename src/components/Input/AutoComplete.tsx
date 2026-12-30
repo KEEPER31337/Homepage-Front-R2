@@ -51,6 +51,7 @@ const AutoComplete = <Multiple extends boolean | undefined = false>({
       onChange={(e, v) =>
         multiple ? multiSuperOnChange(v as MultiAutoCompleteValue) : singleSuperOnChange(v as SingleAutoCompleteValue)
       }
+      getOptionKey={(option) => String(option.value)}
       isOptionEqualToValue={(option, v) => option.value === v.value}
       multiple={multiple}
       groupBy={(option) => (grouped ? option.group || 'etc' : '')}
@@ -67,8 +68,8 @@ const AutoComplete = <Multiple extends boolean | undefined = false>({
       )}
       renderTags={(tagValue, getTagProps) =>
         tagValue.map((option, index) => {
-          const { key, ...tagProps } = getTagProps({ index });
-          return <Chip key={key} label={option.label} {...tagProps} disabled={option?.fixed} />;
+          const { key: _tagKey, ...tagProps } = getTagProps({ index });
+          return <Chip key={String(option.value)} label={option.label} {...tagProps} disabled={option?.fixed} />;
         })
       }
       renderOption={(props, option) => {

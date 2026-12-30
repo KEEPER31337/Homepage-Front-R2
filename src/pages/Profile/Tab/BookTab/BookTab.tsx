@@ -36,6 +36,7 @@ const BookTab = () => {
       <div className="flex flex-col">
         <Typography className="pl-1 text-pointBlue">{status}</Typography>
         <div className="flex flex-wrap">
+          {/* TODO: 실제 도서 카드는 borrowInfoId를 key로 사용하고 빈 슬롯과 분리하기 */}
           {Array.from(status === '대출중' ? { length: 5 } : { length: booksToRender.length }, (v, i) => i).map(
             (index) => (
               <BookCard
