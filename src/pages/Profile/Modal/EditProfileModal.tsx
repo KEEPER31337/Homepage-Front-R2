@@ -51,7 +51,11 @@ const EditProfileModal = ({ profileInfo, open, onClose }: EditProfileModalProps)
       actionButtonName="수정"
       onActionButonClick={handleSubmit(handleSecondStepFormSubmit)}
     >
-      <Stack direction={{ sm: 'column', md: 'row' }} spacing={4} justifyContent="space-between" alignItems="center">
+      <Stack
+        sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+        direction={{ sm: 'column', md: 'row' }}
+        spacing={4}
+      >
         <div className="mx-auto my-6 h-52 w-52 rounded-full md:mb-0">
           <ProfileImageUploader
             userId={profileInfo.id}
@@ -60,7 +64,7 @@ const EditProfileModal = ({ profileInfo, open, onClose }: EditProfileModalProps)
             setIsThumbnailChanged={setIsThumbnailChanged}
           />
         </div>
-        <Stack width={{ sm: '100%', md: '55%' }} component="form" spacing={3}>
+        <Stack sx={{ width: { sm: '100%', md: '55%' } }} component="form" spacing={3}>
           <Controller
             name="realName"
             defaultValue={profileInfo.realName}

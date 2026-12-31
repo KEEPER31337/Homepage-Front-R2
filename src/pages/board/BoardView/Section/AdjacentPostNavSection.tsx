@@ -29,11 +29,11 @@ const AdjacentPostNavSection = ({ previousPost, nextPost }: AdjacentPostNavSecti
             startIcon={<VscChevronLeft />}
             onClick={handlePreviousPostClick}
           >
-            <Stack textAlign="left" className="w-72">
-              <Typography variant="small" fontWeight="semibold">
+            <Stack sx={{ textAlign: 'left' }} className="w-72">
+              <Typography sx={{ fontWeight: 'semibold' }} variant="small">
                 이전글
               </Typography>
-              <Typography color="white" fontWeight="semibold" className="truncate normal-case">
+              <Typography sx={{ fontWeight: 'semibold' }} color="white" className="truncate normal-case">
                 {previousPost.title}
               </Typography>
             </Stack>
@@ -47,11 +47,11 @@ const AdjacentPostNavSection = ({ previousPost, nextPost }: AdjacentPostNavSecti
             endIcon={<VscChevronRight />}
             onClick={handleNextPostClick}
           >
-            <Stack textAlign="right" className="w-72">
-              <Typography variant="small" fontWeight="semibold">
+            <Stack sx={{ textAlign: 'right' }} className="w-72">
+              <Typography sx={{ fontWeight: 'semibold' }} variant="small">
                 다음글
               </Typography>
-              <Typography color="white" fontWeight="semibold" className="truncate normal-case">
+              <Typography sx={{ fontWeight: 'semibold' }} color="white" className="truncate normal-case">
                 {nextPost.title}
               </Typography>
             </Stack>

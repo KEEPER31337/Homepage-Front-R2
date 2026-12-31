@@ -149,24 +149,27 @@ const WikiTagInput = ({ value, onChange, disabled = false }: WikiTagInputProps) 
         <TextField
           {...params}
           variant="standard"
-          InputProps={{
-            ...params.InputProps,
-            className: `before:!border-pointBlue pr-1 ${params.InputProps.className}`,
-          }}
-          inputProps={{
-            ...params.inputProps,
-            className: `${params.inputProps.className} !min-w-32`,
-            maxLength: WIKI_LIMITS.TAG_NAME_MAX,
-            'aria-label': '태그',
+          slotProps={{
+            ...params.slotProps,
+            input: {
+              ...params.slotProps.input,
+              className: `before:!border-pointBlue pr-1 ${params.slotProps.input.className}`,
+            },
+            htmlInput: {
+              ...params.slotProps.htmlInput,
+              className: `${params.slotProps.htmlInput.className} !min-w-32`,
+              maxLength: WIKI_LIMITS.TAG_NAME_MAX,
+              'aria-label': '태그',
+            },
           }}
           placeholder={value.length === 0 ? '태그를 검색하거나 새로 만들어 보세요 (선택)' : ''}
           error={isError}
           helperText={getHelperText()}
         />
       )}
-      renderTags={(tagValue, getTagProps) =>
+      renderValue={(tagValue, getItemProps) =>
         tagValue.map((tag, index) => {
-          const { key, ...tagProps } = getTagProps({ index });
+          const { key, ...tagProps } = getItemProps({ index });
           return <Chip key={key} label={tag.name} {...tagProps} />;
         })
       }

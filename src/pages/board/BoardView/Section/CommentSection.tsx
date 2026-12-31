@@ -38,7 +38,7 @@ const CommentSection = ({ categoryName, allowComment, postId }: CommentSectionPr
   return (
     <section>
       <div className="mb-4 flex items-center">
-        <Typography variant="h3" marginRight={1} className="!font-semibold">
+        <Typography sx={{ marginRight: 1 }} variant="h3" className="!font-semibold">
           댓글
         </Typography>
         <CustomBadge>{commentList.length}</CustomBadge>
@@ -67,7 +67,7 @@ const CommentSection = ({ categoryName, allowComment, postId }: CommentSectionPr
       </Card>
       {categoryName === '익명게시판' && (
         <div className="flex justify-end">
-          <Typography marginTop={1} variant="small" className="text-subOrange">
+          <Typography sx={{ marginTop: 1 }} variant="small" className="text-subOrange">
             *익명 게시판은 댓글 삭제가 불가합니다.
           </Typography>
         </div>

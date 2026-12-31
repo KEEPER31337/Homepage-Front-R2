@@ -43,8 +43,10 @@ const CommentMenu = ({ commentId }: CommentMenuProps) => {
         anchorEl={anchorEl}
         open={commentMenuOpen}
         onClose={handleClose}
-        MenuListProps={{
-          'aria-labelledby': 'basic-button',
+        slotProps={{
+          list: {
+            'aria-labelledby': 'basic-button',
+          },
         }}
       >
         <MenuItem onClick={handleDeleteCommentClick}>

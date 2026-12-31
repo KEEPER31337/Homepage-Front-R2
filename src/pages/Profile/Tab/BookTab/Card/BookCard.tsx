@@ -31,7 +31,7 @@ const BookCard = ({ index, bookInfo, onClick }: BookGuideProps) => {
         <div className={`${bookInfo && 'p-1'} absolute bottom-0 flex w-full flex-col space-y-1 bg-middleBlack/50`}>
           <Tooltip
             title={bookInfo?.bookTitle}
-            componentsProps={{
+            slotProps={{
               tooltip: {
                 sx: {
                   bgcolor: 'rgba(76, 238, 249, 0.50)',

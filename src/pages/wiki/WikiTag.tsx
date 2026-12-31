@@ -18,7 +18,7 @@ const WikiTagDocList = ({ tagId }: WikiTagDocListProps) => {
     if (!error) return null;
 
     return (
-      <Typography align="center" marginY={8}>
+      <Typography sx={{ marginY: 8 }} align="center">
         {getWikiErrorStatus(error) === 404 ? '존재하지 않는 태그입니다.' : '문서 목록을 불러오지 못했습니다.'}
       </Typography>
     );

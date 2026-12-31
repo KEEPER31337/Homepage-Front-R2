@@ -59,18 +59,24 @@ const AutoComplete = <Multiple extends boolean | undefined = false>({
         <TextField
           {...params}
           variant="standard"
-          InputProps={{
-            ...params.InputProps,
-            className: `before:!border-pointBlue pr-1 ${params.InputProps.className}`,
+          slotProps={{
+            ...params.slotProps,
+            input: {
+              ...params.slotProps.input,
+              className: `before:!border-pointBlue pr-1 ${params.slotProps.input.className}`,
+            },
           }}
           placeholder={placeholder}
         />
       )}
-      renderTags={(tagValue, getTagProps) =>
-        tagValue.map((option, index) => {
-          const { key: _tagKey, ...tagProps } = getTagProps({ index });
-          return <Chip key={String(option.value)} label={option.label} {...tagProps} disabled={option?.fixed} />;
-        })
+      renderValue={
+        multiple
+          ? (tagValue, getItemProps) =>
+              (Array.isArray(tagValue) ? tagValue : []).map((option, index) => {
+                const { key: _tagKey, ...tagProps } = { key: index, ...getItemProps({ index }) };
+                return <Chip key={String(option.value)} label={option.label} {...tagProps} disabled={option?.fixed} />;
+              })
+          : undefined
       }
       renderOption={(props, option) => {
         const { key, ...optionProps } = props;

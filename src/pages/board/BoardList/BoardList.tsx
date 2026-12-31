@@ -97,7 +97,7 @@ const BoardList = () => {
     switch (key) {
       case 'no':
         return value === '공지' ? (
-          <Typography color="primary" fontWeight="semiBold">
+          <Typography sx={{ fontWeight: 'semiBold' }} color="primary">
             {value}
           </Typography>
         ) : (

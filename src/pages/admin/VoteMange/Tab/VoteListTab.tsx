@@ -65,26 +65,26 @@ const VoteListTab = () => {
     );
   } else if (isError) {
     content = (
-      <Typography marginY={15} paddingY={8} textAlign="center" className="border-y border-pointBlue/70">
+      <Typography sx={{ marginY: 15, paddingY: 8, textAlign: 'center' }} className="border-y border-pointBlue/70">
         투표 목록을 불러오지 못했습니다.
       </Typography>
     );
   } else if (votes.length === 0) {
     content = (
-      <Typography marginY={15} paddingY={8} textAlign="center" className="border-y border-pointBlue/70">
+      <Typography sx={{ marginY: 15, paddingY: 8, textAlign: 'center' }} className="border-y border-pointBlue/70">
         현재 등록된 투표가 없습니다.
       </Typography>
     );
   } else {
     content = votes.map((vote) => (
-      <Accordion key={vote.id} TransitionProps={{ mountOnEnter: true }} className="!shadow-none">
+      <Accordion key={vote.id} slotProps={{ transition: { mountOnEnter: true } }} className="!shadow-none">
         <AccordionSummary
           className="!border-b !border-white/[20%] !bg-subBlack !px-4 !py-2 !text-white hover:!bg-subGray hover:!text-white focus:!outline-0"
           expandIcon={<VscChevronDown />}
         >
           <div className="flex min-h-20 w-full items-center px-2 py-2">
             <div className="min-w-0 space-y-2">
-              <Typography variant="h3" fontWeight="semiBold">
+              <Typography sx={{ fontWeight: 'semiBold' }} variant="h3">
                 {vote.title}
               </Typography>
               <Typography className="!text-sm text-white/60">

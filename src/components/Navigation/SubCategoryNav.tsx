@@ -21,7 +21,7 @@ const SubCategoryNav = ({ viaPath, subcategory }: SubCategoryNavProps) => {
   return (
     <>
       {categoryPath.split('/').includes('admin') && (
-        <Typography marginLeft={2} variant="small" className="text-gray-400">
+        <Typography sx={{ marginLeft: 2 }} variant="small" className="text-gray-400">
           {subcategory.roles?.at(-1)}
         </Typography>
       )}

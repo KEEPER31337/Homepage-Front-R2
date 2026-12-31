@@ -80,7 +80,7 @@ const Study = () => {
               <StudyAccordion key={study.studyId} study={study} onEdit={() => studyModal.open(study)} />
             ))
           ) : (
-            <Typography marginY={15} paddingY={8} textAlign="center" className="border-y border-pointBlue/70">
+            <Typography sx={{ marginY: 15, paddingY: 8, textAlign: 'center' }} className="border-y border-pointBlue/70">
               현재 등록된 스터디가 없습니다. <span className="text-pointBlue">+ 추가</span> 버튼을 클릭하여 스터디를
               추가하세요.
             </Typography>

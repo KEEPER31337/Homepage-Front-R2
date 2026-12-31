@@ -28,7 +28,7 @@ const StudyAccordion = ({ study, onEdit }: StudyAccordionProps) => {
   };
 
   return (
-    <Accordion TransitionProps={{ mountOnEnter: true }} className="!shadow-none">
+    <Accordion slotProps={{ transition: { mountOnEnter: true } }} className="!shadow-none">
       <AccordionSummary
         className="!border-b !border-white/[20%] !bg-subBlack !px-4 !text-white hover:!bg-subGray hover:!text-white focus:!outline-0"
         expandIcon={<VscChevronDown />}

@@ -148,14 +148,14 @@ const BoardWriteForm = ({ categoryName, categoryId, editMode }: BoardWriteFormPr
       <div className="flex">
         <PageTitle>{categoryName}</PageTitle>
         {categoryName === '익명게시판' && (
-          <Typography marginLeft={2} lineHeight={5} variant="small" className="text-subOrange">
+          <Typography sx={{ marginLeft: 2, lineHeight: 5 }} variant="small" className="text-subOrange">
             *익명 게시판은 글 수정/삭제, 임시저장이 불가합니다.
           </Typography>
         )}
       </div>
       <div className="mb-5 flex w-full items-center">
-        <Stack className="w-full" flexDirection={{ sm: 'row' }}>
-          <Typography fontWeight="semibold" className="!mr-2 pt-1">
+        <Stack sx={{ flexDirection: { sm: 'row' } }} className="w-full">
+          <Typography sx={{ fontWeight: 'semibold' }} className="!mr-2 pt-1">
             제목
           </Typography>
           <Controller
@@ -189,7 +189,7 @@ const BoardWriteForm = ({ categoryName, categoryId, editMode }: BoardWriteFormPr
           {isContentTouched && !hasContent && COMMON.error.required}
         </Typography>
       </div>
-      <Typography fontWeight="semibold" className="!mb-2 !mt-5">
+      <Typography sx={{ fontWeight: 'semibold' }} className="!mb-2 !mt-5">
         파일첨부
       </Typography>
       <div className="mb-5">

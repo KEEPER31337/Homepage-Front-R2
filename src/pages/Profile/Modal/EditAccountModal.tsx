@@ -86,14 +86,13 @@ const EditEmailSection = () => {
 
   return (
     <Stack
-      width={{ sm: '100%' }}
+      sx={{ width: { sm: '100%' }, marginBottom: 4 }}
       spacing={{ xs: 2, md: 4 }}
-      marginBottom={4}
       component="form"
       onSubmit={handleSubmit(handleEmailFormSubmit)}
     >
       <Stack spacing={1}>
-        <Typography fontWeight="semibold">이메일 변경</Typography>
+        <Typography sx={{ fontWeight: 'semibold' }}>이메일 변경</Typography>
         <Controller
           name="password"
           defaultValue=""
@@ -195,14 +194,13 @@ const EditPasswordSection = () => {
 
   return (
     <Stack
-      width={{ sm: '100%' }}
+      sx={{ width: { sm: '100%' }, marginBottom: 4 }}
       spacing={{ xs: 2, md: 4 }}
-      marginBottom={4}
       component="form"
       onSubmit={handleSubmit(handlePasswordFormSubmit)}
     >
       <Stack spacing={1}>
-        <Typography fontWeight="semibold">비밀번호 변경</Typography>
+        <Typography sx={{ fontWeight: 'semibold' }}>비밀번호 변경</Typography>
         <Controller
           name="password"
           defaultValue=""
@@ -317,11 +315,10 @@ const EditAccountModal = ({ open, onClose }: EditAccountModalProps) => {
   return (
     <ConfirmModal open={open} onClose={onClose} title="계정 정보 수정" modalWidth="md">
       <Stack
+        sx={{ paddingX: { sm: 0, md: 2 }, justifyContent: 'space-between' }}
         divider={<Divider orientation="vertical" flexItem />}
         spacing={6}
-        paddingX={{ sm: 0, md: 2 }}
         direction={{ sm: 'column', md: 'row' }}
-        justifyContent="space-between"
       >
         <EditEmailSection />
         <EditPasswordSection />
@@ -336,10 +333,9 @@ const EditAccountModal = ({ open, onClose }: EditAccountModalProps) => {
       </Button>
       {startWithdrawal && (
         <Stack
+          sx={{ paddingLeft: 3, alignItems: 'center' }}
           component="form"
-          paddingLeft={3}
           direction="row"
-          alignItems="center"
           spacing={2}
           onSubmit={handleSubmit(handleWithdrawalSubmit)}
         >

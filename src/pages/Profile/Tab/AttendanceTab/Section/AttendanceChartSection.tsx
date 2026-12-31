@@ -33,7 +33,7 @@ const AttendanceChartSection = ({ memberId }: AttendanceChartSectionProps) => {
       <div className="overflow-x-scroll">
         <div className="h-24 w-[580px] md:h-36 md:w-auto">
           {isLoading ? (
-            <Stack height="100%" justifyContent="center" alignItems="center">
+            <Stack sx={{ height: '100%', justifyContent: 'center', alignItems: 'center' }}>
               <CircularProgress />
             </Stack>
           ) : (

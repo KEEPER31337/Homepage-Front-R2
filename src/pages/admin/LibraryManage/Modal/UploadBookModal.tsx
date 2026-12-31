@@ -150,7 +150,7 @@ const UploadBookModal = ({ open, onClose, bookDetail }: SelectorProps) => {
               {bookDetail && (
                 <Tooltip
                   title={`대출 현황 ${bookDetail.currentQuantity}/${bookDetail.totalQuantity}`}
-                  componentsProps={{
+                  slotProps={{
                     tooltip: {
                       sx: {
                         bgcolor: 'rgba(76, 238, 249, 0.15)',

@@ -192,7 +192,7 @@ const VoteResult = () => {
       </div>
 
       <div className="mt-6 space-y-3">
-        <Accordion TransitionProps={{ mountOnEnter: true }} className="!shadow-none">
+        <Accordion slotProps={{ transition: { mountOnEnter: true } }} className="!shadow-none">
           <AccordionSummary
             id="receipt-results-header"
             aria-controls="receipt-results-content"
@@ -257,7 +257,7 @@ const VoteResult = () => {
           </AccordionDetails>
         </Accordion>
 
-        <Accordion TransitionProps={{ mountOnEnter: true }} className="!shadow-none">
+        <Accordion slotProps={{ transition: { mountOnEnter: true } }} className="!shadow-none">
           <AccordionSummary
             id="participants-header"
             aria-controls="participants-content"

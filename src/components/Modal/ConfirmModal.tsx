@@ -14,7 +14,7 @@ const ConfirmModal = ({ open, onClose, modalWidth, title, children }: ConfirmMod
   return (
     <Dialog
       open={open}
-      PaperProps={{ className: '!bg-subBlack brightness-125 !bg-none px-2 py-1' }}
+      slotProps={{ paper: { className: '!bg-subBlack brightness-125 !bg-none px-2 py-1' } }}
       fullWidth={Boolean(modalWidth)}
       maxWidth={modalWidth}
     >

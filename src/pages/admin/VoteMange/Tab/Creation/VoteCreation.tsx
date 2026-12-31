@@ -342,7 +342,7 @@ const VoteCreation = ({ onCancel }: VoteCreationProps) => {
                 hasBackground
                 value={title}
                 placeholder="투표 제목을 입력해 주세요."
-                inputProps={{ maxLength: TITLE_MAX_LENGTH }}
+                slotProps={{ htmlInput: { maxLength: TITLE_MAX_LENGTH } }}
                 onChange={(event) => setTitle(event.target.value)}
               />
               <Typography variant="small" className="block !pt-1 text-right text-white/40">
@@ -357,7 +357,7 @@ const VoteCreation = ({ onCancel }: VoteCreationProps) => {
                 hasBackground
                 value={description}
                 placeholder="투표 목적이나 참여 시 유의사항을 입력해 주세요."
-                inputProps={{ maxLength: DESCRIPTION_MAX_LENGTH }}
+                slotProps={{ htmlInput: { maxLength: DESCRIPTION_MAX_LENGTH } }}
                 onChange={(event) => setDescription(event.target.value)}
               />
               <Typography variant="small" className="block !pt-1 text-right text-white/40">
