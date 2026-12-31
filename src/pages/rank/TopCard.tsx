@@ -24,17 +24,17 @@ const TopCard = <T extends TopCardItem>({ item, message, index }: TopCardProps<T
         <div className="flex h-full justify-between bg-mainBlack p-4">
           <div className="flex h-full flex-col justify-between">
             <div className="flex">
-              <Typography border={1} borderColor="primary" color="primary" paddingX={1.5} paddingY={0.5}>
+              <Typography sx={{ border: 1, borderColor: 'primary', paddingX: 1.5, paddingY: 0.5 }} color="primary">
                 {index + 1}
               </Typography>
-              <Typography variant="h3" fontWeight="semibold" marginY="auto" marginLeft={1}>
+              <Typography sx={{ fontWeight: 'semibold', marginY: 'auto', marginLeft: 1 }} variant="h3">
                 <ProfileLink memberId={item.memberId}>{item.realName}</ProfileLink>
               </Typography>
-              <Typography variant="small" marginY="auto" marginLeft={1}>
+              <Typography sx={{ marginY: 'auto', marginLeft: 1 }} variant="small">
                 {formatGeneration(item.generation as string)}기
               </Typography>
             </div>
-            <Typography color="primary" fontWeight="semibold">
+            <Typography sx={{ fontWeight: 'semibold' }} color="primary">
               {message}
             </Typography>
           </div>

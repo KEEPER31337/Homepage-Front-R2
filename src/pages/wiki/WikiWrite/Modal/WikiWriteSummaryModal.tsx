@@ -50,7 +50,7 @@ const WikiWriteSummaryModal = ({
     >
       <div className="space-y-6">
         <div>
-          <Typography variant="small" fontWeight="semibold" component="label" htmlFor="wiki-edit-summary">
+          <Typography sx={{ fontWeight: 'semibold' }} variant="small" component="label" htmlFor="wiki-edit-summary">
             편집 요약
           </Typography>
           <StandardInput
@@ -69,7 +69,7 @@ const WikiWriteSummaryModal = ({
           />
         </div>
         <div>
-          <Typography variant="small" fontWeight="semibold" component="p">
+          <Typography sx={{ fontWeight: 'semibold' }} variant="small" component="p">
             태그{' '}
             <span className="font-normal text-subGray">
               {tags.length}/{WIKI_LIMITS.TAGS_PER_DOCUMENT_MAX}

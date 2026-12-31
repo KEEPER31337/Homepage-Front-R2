@@ -59,7 +59,7 @@ const Login = () => {
   return (
     <Container maxWidth="xs" className="!flex flex-col items-center justify-center">
       <Logo className="mb-9 w-48" />
-      <Stack component="form" spacing={6} onSubmit={handleLoginClick} width={{ xs: '90%', sm: '100%' }}>
+      <Stack sx={{ width: { xs: '90%', sm: '100%' } }} component="form" spacing={6} onSubmit={handleLoginClick}>
         <Stack spacing={1}>
           <StandardInput
             hasBackground

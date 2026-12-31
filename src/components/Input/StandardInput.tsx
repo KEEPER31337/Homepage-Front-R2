@@ -24,20 +24,23 @@ const StandardInput = forwardRef(
   ) => {
     return (
       <TextField
+        {...standardTextFieldProps}
         ref={ref}
-        InputProps={{
-          className: `${error ? '' : 'before:!border-pointBlue'} ${hasBackground ? 'bg-subGray/5 h-12' : ''}`,
-          endAdornment: endAdornment && (
-            <InputAdornment position="end" sx={{ p: 1 }}>
-              {endAdornment}
-            </InputAdornment>
-          ),
-          readOnly,
+        slotProps={{
+          ...standardTextFieldProps.slotProps,
+          input: {
+            className: `${error ? '' : 'before:!border-pointBlue'} ${hasBackground ? 'bg-subGray/5 h-12' : ''}`,
+            endAdornment: endAdornment && (
+              <InputAdornment position="end" sx={{ p: 1 }}>
+                {endAdornment}
+              </InputAdornment>
+            ),
+            readOnly,
+          },
         }}
         value={value}
         onChange={onChange}
         error={error}
-        {...standardTextFieldProps}
         variant="standard"
         sx={hasBackground ? { '.MuiFormLabel-root[data-shrink=false]': { top: 8 } } : undefined}
       />

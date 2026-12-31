@@ -65,7 +65,7 @@ const StandardTable = <T extends Record<string, any>>({
             {rows.length === 0 && (!fixedRows || fixedRows.length === 0) ? (
               <TableRow>
                 <TableCell className="!border-none" colSpan={columns.length}>
-                  <Typography align="center" marginY={8}>
+                  <Typography sx={{ marginY: 8 }} align="center">
                     데이터가 없습니다.
                   </Typography>
                 </TableCell>

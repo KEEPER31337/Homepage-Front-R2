@@ -60,7 +60,7 @@ const Game = () => {
 
   return (
     <Stack>
-      <Stack direction="row" justifyContent="space-between" className="mb-5">
+      <Stack sx={{ justifyContent: 'space-between' }} direction="row" className="mb-5">
         <StandardTab options={gameList} tab={tab} setTab={setTab} />
         <OutlinedButton
           onClick={() => {
@@ -70,17 +70,17 @@ const Game = () => {
           게임 규칙
         </OutlinedButton>
       </Stack>
-      <Stack direction="row" justifyContent="flex-end" className="mb-5">
+      <Stack sx={{ justifyContent: 'flex-end' }} direction="row" className="mb-5">
         {point !== undefined && (
           <>
-            <Typography marginRight={0.5}>보유포인트 :</Typography>
+            <Typography sx={{ marginRight: 0.5 }}>보유포인트 :</Typography>
             <Typography className="!font-semibold">{point}</Typography>
           </>
         )}
         <Divider className="bg-white" sx={{ marginX: 1, marginY: 0.5 }} orientation="vertical" flexItem />
         {todayTotalGamePoint !== undefined && (
           <>
-            <Typography marginRight={0.5}>오늘 결과 :</Typography>
+            <Typography sx={{ marginRight: 0.5 }}>오늘 결과 :</Typography>
             <Typography className={`!font-semibold ${todayTotalGamePoint >= 0 ? 'text-pointBlue' : 'text-subRed'}`}>
               {todayTotalGamePoint}
             </Typography>

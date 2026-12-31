@@ -25,7 +25,7 @@ const WikiList = () => {
 
   if (!docs) {
     return isError ? (
-      <Typography align="center" marginY={8}>
+      <Typography sx={{ marginY: 8 }} align="center">
         문서 목록을 불러오지 못했습니다.
       </Typography>
     ) : null;

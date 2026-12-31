@@ -21,7 +21,7 @@ const StudyAccordionHeader = ({ study }: StudyAccordionHeaderProps) => {
             alt="스터디 썸네일"
           />
         </div>
-        <Typography variant="h3" fontWeight="semiBold">
+        <Typography sx={{ fontWeight: 'semiBold' }} variant="h3">
           {study.title}
         </Typography>
       </div>

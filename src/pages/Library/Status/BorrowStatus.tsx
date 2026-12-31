@@ -22,7 +22,7 @@ const BorrowStatus = ({ librarian, borrowedBookCount, maxBorrowableBooks }: Borr
           사서(<ProfileLink memberId={librarian?.memberId}>{librarian?.realName ?? ''}</ProfileLink>)에게 반납해주세요.
         </>
       }
-      componentsProps={{
+      slotProps={{
         tooltip: {
           sx: {
             bgcolor: 'rgba(76, 238, 249, 0.15)',

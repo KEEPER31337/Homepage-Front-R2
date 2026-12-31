@@ -171,7 +171,7 @@ const StudyModalForm = ({
       actionButtonName={isEditMode ? '수정' : '추가'}
       onActionButonClick={handleAddActionButtonClick}
     >
-      <Stack width={{ sm: 430 }}>
+      <Stack sx={{ width: { sm: 430 } }}>
         <div className="mb-10 flex flex-col-reverse justify-between gap-6 sm:flex-row sm:items-start">
           <Stack spacing={3}>
             <div>

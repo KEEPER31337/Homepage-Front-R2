@@ -21,11 +21,11 @@ const WikiAdjacentDocNavSection = ({ previousDoc, nextDoc }: WikiAdjacentDocNavS
           className="w-full !justify-start !bg-mainBlack/30 hover:!bg-mainBlack/70 sm:h-24 sm:max-w-96 sm:!px-10"
           startIcon={<VscChevronLeft />}
         >
-          <Stack textAlign="left" className="min-w-0">
-            <Typography variant="small" fontWeight="semibold">
+          <Stack sx={{ textAlign: 'left' }} className="min-w-0">
+            <Typography sx={{ fontWeight: 'semibold' }} variant="small">
               이전 문서
             </Typography>
-            <Typography color="white" fontWeight="semibold" className="truncate normal-case">
+            <Typography sx={{ fontWeight: 'semibold' }} color="white" className="truncate normal-case">
               {previousDoc.title}
             </Typography>
           </Stack>
@@ -38,11 +38,11 @@ const WikiAdjacentDocNavSection = ({ previousDoc, nextDoc }: WikiAdjacentDocNavS
           className="w-full !justify-end !bg-mainBlack/30 hover:!bg-mainBlack/70 sm:col-start-2 sm:h-24 sm:max-w-96 sm:justify-self-end sm:!px-10"
           endIcon={<VscChevronRight />}
         >
-          <Stack textAlign="right" className="min-w-0">
-            <Typography variant="small" fontWeight="semibold">
+          <Stack sx={{ textAlign: 'right' }} className="min-w-0">
+            <Typography sx={{ fontWeight: 'semibold' }} variant="small">
               다음 문서
             </Typography>
-            <Typography color="white" fontWeight="semibold" className="truncate normal-case">
+            <Typography sx={{ fontWeight: 'semibold' }} color="white" className="truncate normal-case">
               {nextDoc.title}
             </Typography>
           </Stack>

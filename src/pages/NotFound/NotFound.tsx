@@ -26,7 +26,11 @@ const NotFound = ({ from }: NotFoundProps) => {
     >
       <Container maxWidth="lg" className="space-y-40 text-pointBlue">
         <Stack className={torchTrigger === true ? 'animate-typing' : ''} spacing={4}>
-          <Typography className="overflow-hidden whitespace-nowrap !font-orbitron" variant="h1" fontWeight="bold">
+          <Typography
+            sx={{ fontWeight: 'bold' }}
+            className="overflow-hidden whitespace-nowrap !font-orbitron"
+            variant="h1"
+          >
             {from} Not Found
           </Typography>
           <Stack spacing={2}>
@@ -48,7 +52,7 @@ const NotFound = ({ from }: NotFoundProps) => {
             <Typography className="overflow-hidden !font-orbitron">{`> GOOD LUCK.`}</Typography>
           </Stack>
         </Stack>
-        <Stack alignItems="end">
+        <Stack sx={{ alignItems: 'end' }}>
           <Svg404Component point={point} handleKeyClick={handleKeyClick} />
           {torchTrigger && <div className="torch pointer-events-none" style={point} />}
         </Stack>

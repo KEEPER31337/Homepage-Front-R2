@@ -150,11 +150,13 @@ const ContentEditor = ({
           onChange={handleMobileTabChange}
           variant="fullWidth"
           aria-label="편집기 보기 전환"
-          TabIndicatorProps={{
-            sx: {
-              top: 0,
-              bottom: 'auto',
-              height: 2,
+          slotProps={{
+            indicator: {
+              sx: {
+                top: 0,
+                bottom: 'auto',
+                height: 2,
+              },
             },
           }}
           sx={{

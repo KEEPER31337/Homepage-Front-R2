@@ -1,3 +1,4 @@
+/// <reference types="@mui/x-date-pickers/themeAugmentation" />
 import { createTheme } from '@mui/material/styles';
 import { KEEPER_COLOR } from './keeperTheme';
 
@@ -32,6 +33,15 @@ const muiTheme = createTheme({
       styleOverrides: {
         input: {
           fontFamily: 'system-ui, sans-serif',
+        },
+      },
+    },
+    MuiPickersInputBase: {
+      styleOverrides: {
+        root: {
+          '& .MuiPickersInputBase-section, & .MuiPickersInputBase-section > span': {
+            fontFamily: 'system-ui, sans-serif',
+          },
         },
       },
     },

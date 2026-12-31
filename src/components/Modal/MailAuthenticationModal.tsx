@@ -22,7 +22,7 @@ const MailAuthenticationModal = ({
   return (
     <ConfirmModal open={open} onClose={onClose} title="인증 메일이 오지 않았나요?">
       <Typography className="whitespace-pre-line">{modalContents}</Typography>
-      <Stack spacing={1} marginTop={4} direction="row" justifyContent="end">
+      <Stack sx={{ marginTop: 4, justifyContent: 'end' }} spacing={1} direction="row">
         <OutlinedButton small onClick={onOtherEmailButtonClick}>
           다른 이메일로 인증
         </OutlinedButton>

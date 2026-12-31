@@ -20,7 +20,7 @@ const SignUp = () => {
   };
   return (
     <div className="mt-2 w-full place-content-center place-items-center sm:mt-0 sm:grid">
-      <Stack textAlign="center">
+      <Stack sx={{ textAlign: 'center' }}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs value={currentStep} onChange={handleChange}>
             {searchList.map((item) => (

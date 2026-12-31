@@ -241,8 +241,8 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
     <div>
       <PageTitle>{isEditMode ? '위키 문서 편집' : '위키 문서 작성'}</PageTitle>
       <div className="mb-5 flex w-full items-center">
-        <Stack className="w-full" flexDirection={{ sm: 'row' }}>
-          <Typography fontWeight="semibold" className="!mr-2 whitespace-nowrap pt-1">
+        <Stack sx={{ flexDirection: { sm: 'row' } }} className="w-full">
+          <Typography sx={{ fontWeight: 'semibold' }} className="!mr-2 whitespace-nowrap pt-1">
             제목
           </Typography>
           <Controller
@@ -277,7 +277,7 @@ const WikiWriteForm = ({ initialDoc }: WikiWriteFormProps) => {
       </div>
       {editBase && conflictStep !== 'none' && (
         <div role="alert" className="mt-5 space-y-1 rounded-sm border border-subOrange bg-subOrange/10 px-4 py-3">
-          <Typography fontWeight="semibold" className="text-subOrange">
+          <Typography sx={{ fontWeight: 'semibold' }} className="text-subOrange">
             다른 회원이 이 문서를 먼저 수정했습니다.
           </Typography>
           <Typography variant="paragraph" component="p" className="text-subOrange">

@@ -96,7 +96,7 @@ const VoteAgendaInput = ({
             className="w-full"
             value={agenda.title}
             placeholder="안건 제목을 입력해 주세요."
-            inputProps={{ maxLength: 500 }}
+            slotProps={{ htmlInput: { maxLength: 500 } }}
             onChange={(event) => onAgendaChange(agenda.id, { title: event.target.value })}
           />
         </div>
@@ -180,7 +180,7 @@ const VoteAgendaInput = ({
                   hasBackground
                   value={option.content}
                   placeholder={`선택지 ${optionIndex + 1}`}
-                  inputProps={{ maxLength: 500 }}
+                  slotProps={{ htmlInput: { maxLength: 500 } }}
                   onChange={(event) => onOptionChange(agenda.id, option.id, event.target.value)}
                 />
                 <IconButton

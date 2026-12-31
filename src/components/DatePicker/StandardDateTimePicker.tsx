@@ -37,7 +37,6 @@ const StandardDateTimePicker = forwardRef(
           label={label}
           format="yyyy.MM.dd HH:mm"
           ampm={false}
-          enableAccessibleFieldDOMStructure={false}
           value={value}
           minDateTime={minDateTime}
           onChange={onChange}
@@ -46,11 +45,6 @@ const StandardDateTimePicker = forwardRef(
             textField: {
               fullWidth: true,
               variant: 'standard',
-              InputProps: {
-                className: `${error ? '' : 'before:!border-pointBlue pr-1'} ${
-                  hasBackground ? 'h-12 bg-subGray/5' : ''
-                }`,
-              },
               error,
               helperText,
               sx: hasBackground ? { '.MuiFormLabel-root[data-shrink=false]': { top: 8 } } : undefined,

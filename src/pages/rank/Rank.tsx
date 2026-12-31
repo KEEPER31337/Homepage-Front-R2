@@ -140,7 +140,7 @@ const Rank = () => {
       <StandardTab options={tapOptions} tab={tab} setTab={setTab} />
       <div className="my-10 flex w-full flex-col-reverse lg:flex-row">
         <div className="flex w-full flex-col lg:w-2/3">
-          <Typography marginBottom={2.5} variant="h3" fontWeight="semibold" className="text-center">
+          <Typography sx={{ marginBottom: 2.5, fontWeight: 'semibold' }} variant="h3" className="text-center">
             {tab === 0 && '일일 출석 랭킹'}
             {tab === 1 && '누적 포인트 랭킹'}
           </Typography>
@@ -179,7 +179,7 @@ const Rank = () => {
           )}
         </div>
         <div className="mb-16 flex w-full flex-col lg:mb-0 lg:ml-5 lg:min-h-[45rem] lg:w-1/3">
-          <Typography marginBottom={2.5} variant="h3" fontWeight="semibold" className="text-center">
+          <Typography sx={{ marginBottom: 2.5, fontWeight: 'semibold' }} variant="h3" className="text-center">
             {tab === 0 && '개근왕'}
             {tab === 1 && '오늘의 게임왕'}
           </Typography>
@@ -196,7 +196,7 @@ const Rank = () => {
                 ))
               ) : (
                 <div className="flex items-center justify-center">
-                  <Typography marginY={5} className="text-center">
+                  <Typography sx={{ marginY: 5 }} className="text-center">
                     아직 개근왕이 없습니다.
                   </Typography>
                 </div>
@@ -213,7 +213,7 @@ const Rank = () => {
                 ))
               ) : (
                 <div className="flex flex-col items-center justify-center">
-                  <Typography marginY={5} className="text-center">
+                  <Typography sx={{ marginY: 5 }} className="text-center">
                     아직 게임왕이 없습니다.
                   </Typography>
                   <Link to="/game">
