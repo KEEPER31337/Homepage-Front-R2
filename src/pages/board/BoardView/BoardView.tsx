@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import {
@@ -17,55 +17,29 @@ import CommentSection from './Section/CommentSection';
 import PostSection from './Section/PostSection';
 
 const BoardViewContent = ({ postId }: { postId: number }) => {
-  const [secretPostModalOpen, setSecretPostModalOpen] = useState(false);
   const [password, setPassword] = useState<string>();
-  const [warningDeductPointModalOpen, setWarningDeductPointModalOpen] = useState(false);
-  const [hasExamFilesAccess, setHasExamFilesAccess] = useState<boolean | null>(null);
   const navigate = useNavigate();
 
-  const { data: postInfo, isSuccess, error } = useGetEachPostQuery(postId, password);
+  const { data: postInfo, error } = useGetEachPostQuery(postId, password);
   const postServiceCode = getPostServiceCode(error);
   const isSecretPost =
     postServiceCode === POST_SERVICE_CODE.passwordRequired || postServiceCode === POST_SERVICE_CODE.passwordMismatch;
   const isExamPost = postInfo?.categoryName === '시험게시판';
   const isExamRegularPost = Boolean(isExamPost && postInfo && !postInfo.isNotice && postInfo.fileCount > 0);
   const examPostFilesAccessQuery = useGetExamPostFilesAccessQuery(postId, isExamRegularPost);
-  const { mutate: grantExamPostFilesAccess, isPending: isGrantExamPostFilesAccessLoading } =
-    useGrantExamPostFilesAccessMutation();
+  const {
+    mutate: grantExamPostFilesAccess,
+    isPending: isGrantExamPostFilesAccessLoading,
+    isSuccess: isExamPostFilesAccessGranted,
+  } = useGrantExamPostFilesAccessMutation();
 
-  useEffect(() => {
-    if (!isSuccess) return;
-    setSecretPostModalOpen(false);
-  }, [isSuccess]);
+  // 비밀번호 검증 중에는 error가 비워지므로, 글을 불러오기 전까지 모달을 유지
+  const secretPostModalOpen = isSecretPost || (password !== undefined && !postInfo);
 
-  useEffect(() => {
-    if (!isSecretPost) return;
-
-    setSecretPostModalOpen(true);
-  }, [isSecretPost]);
-
-  useEffect(() => {
-    if (!isExamRegularPost || hasExamFilesAccess !== null) return;
-
-    if (examPostFilesAccessQuery.isSuccess) {
-      setHasExamFilesAccess(true);
-      return;
-    }
-
-    if (!examPostFilesAccessQuery.isError) return;
-
-    const examPostFilesAccessError = examPostFilesAccessQuery.error as AxiosError;
-    if (examPostFilesAccessError.response?.status !== 403) return;
-
-    setHasExamFilesAccess(false);
-    setWarningDeductPointModalOpen(true);
-  }, [
-    isExamRegularPost,
-    hasExamFilesAccess,
-    examPostFilesAccessQuery.isSuccess,
-    examPostFilesAccessQuery.isError,
-    examPostFilesAccessQuery.error,
-  ]);
+  // 열람 직후에는 권한 쿼리의 refetch가 끝나지 않았으므로 mutation 결과도 함께 확인
+  const hasExamFilesAccess = examPostFilesAccessQuery.data === true || isExamPostFilesAccessGranted;
+  const examPostFilesAccessError = examPostFilesAccessQuery.error as AxiosError | null;
+  const warningDeductPointModalOpen = !hasExamFilesAccess && examPostFilesAccessError?.response?.status === 403;
 
   if (error) {
     if ((error as AxiosError)?.response?.status === 404) {
@@ -79,11 +53,7 @@ const BoardViewContent = ({ postId }: { postId: number }) => {
         <>
           <div className="space-y-2">
             <BannerSection postId={postId} post={postInfo} password={password} />
-            <PostSection
-              postId={postId}
-              post={postInfo}
-              canOpenFiles={!isExamRegularPost || hasExamFilesAccess === true}
-            />
+            <PostSection postId={postId} post={postInfo} canOpenFiles={!isExamRegularPost || hasExamFilesAccess} />
           </div>
           <AdjacentPostNavSection previousPost={postInfo.previousPost} nextPost={postInfo.nextPost} />
           <CommentSection categoryName={postInfo.categoryName} postId={postId} allowComment={postInfo.allowComment} />
@@ -94,18 +64,13 @@ const BoardViewContent = ({ postId }: { postId: number }) => {
               onActionButonClick={() => {
                 if (isGrantExamPostFilesAccessLoading) return;
 
-                grantExamPostFilesAccess(postId, {
-                  onSuccess: () => {
-                    setHasExamFilesAccess(true);
-                    setWarningDeductPointModalOpen(false);
-                  },
-                });
+                grantExamPostFilesAccess(postId);
               }}
             />
           )}
         </>
       )}
-      <SecretPostModal setPassword={setPassword} open={secretPostModalOpen} setOpen={setSecretPostModalOpen} />
+      <SecretPostModal setPassword={setPassword} open={secretPostModalOpen} />
     </div>
   );
 };

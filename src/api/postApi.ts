@@ -221,6 +221,8 @@ const useGetEachPostQuery = (postId: number, password?: string) => {
   const query = useQuery<PostInfo>({
     queryKey: ['post', postId, password],
     queryFn: fetcher,
+    // 재연결 refetch로 error가 비워지면 비밀글 모달이 닫히므로 비활성화
+    refetchOnReconnect: false,
   });
   const handledErrorUpdatedAt = useRef(0);
 
@@ -253,6 +255,8 @@ const useGetExamPostFilesAccessQuery = (postId: number, enabled: boolean) => {
     queryFn: fetcher,
     enabled,
     retry: false,
+    // 재연결 refetch로 error가 비워지면 포인트 차감 모달이 닫히므로 비활성화
+    refetchOnReconnect: false,
   });
   const handledErrorUpdatedAt = useRef(0);
 
