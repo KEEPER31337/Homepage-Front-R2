@@ -20,7 +20,7 @@ const BoardViewContent = ({ postId }: { postId: number }) => {
   const [password, setPassword] = useState<string>();
   const navigate = useNavigate();
 
-  const { data: postInfo, error } = useGetEachPostQuery(postId, password);
+  const { data: postInfo, error, isPending } = useGetEachPostQuery(postId, password);
   const postServiceCode = getPostServiceCode(error);
   const isSecretPost =
     postServiceCode === POST_SERVICE_CODE.passwordRequired || postServiceCode === POST_SERVICE_CODE.passwordMismatch;
@@ -45,6 +45,23 @@ const BoardViewContent = ({ postId }: { postId: number }) => {
     if ((error as AxiosError)?.response?.status === 404) {
       return <NotFound from="Post" />;
     }
+  }
+
+  if (isPending || isSecretPost) {
+    return (
+      <div className="-mt-16">
+        <div className="space-y-2" aria-hidden>
+          <div className="bg-mainBlack px-6 py-2">
+            <div className="mt-10 h-32" />
+          </div>
+          <div className="min-h-[500px] bg-middleBlack px-6 pb-8 pt-3 sm:px-14 sm:py-10">
+            <div className="min-h-[380px]" />
+            <div className="mt-8 h-8" />
+          </div>
+        </div>
+        <SecretPostModal setPassword={setPassword} open={secretPostModalOpen} />
+      </div>
+    );
   }
 
   return (
