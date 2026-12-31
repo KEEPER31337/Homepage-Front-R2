@@ -1,6 +1,6 @@
 import React, { Dispatch, SetStateAction } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Typography } from '@mui/material';
 import { BOARD_MSG, COMMON } from '@constants/helperText';
 import { POST_PASSWORD_MAX_LENGTH } from '@constants/post';
@@ -10,11 +10,11 @@ import ActionModal from '@components/Modal/ActionModal';
 interface SecretPostModalProps {
   setPassword: Dispatch<SetStateAction<string | undefined>>;
   open: boolean;
-  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const SecretPostModal = ({ setPassword, open, setOpen }: SecretPostModalProps) => {
+const SecretPostModal = ({ setPassword, open }: SecretPostModalProps) => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { control, getValues, reset } = useForm({ mode: 'onBlur' });
 
@@ -31,7 +31,11 @@ const SecretPostModal = ({ setPassword, open, setOpen }: SecretPostModalProps) =
     <ActionModal
       open={open}
       onClose={() => {
-        setOpen(false);
+        // 링크로 바로 접속해 뒤로 갈 기록이 없으면 홈으로 이동
+        if (location.key === 'default') {
+          navigate('/', { replace: true });
+          return;
+        }
         navigate(-1);
       }}
       title="비밀글 보기"
