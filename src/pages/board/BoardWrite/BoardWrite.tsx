@@ -31,7 +31,6 @@ interface BoardWriteFormProps {
   editMode: {
     postId: number;
     post: PostInfo;
-    password: string;
   } | null;
 }
 
@@ -74,7 +73,7 @@ const BoardWriteForm = ({ categoryName, categoryId, editMode }: BoardWriteFormPr
     formState: { isValid },
   } = useForm({ mode: 'onBlur' });
 
-  const { data: filesInfo } = useGetPostFilesQuery(editMode?.postId ?? -1, Boolean(editMode), editMode?.password);
+  const { data: filesInfo } = useGetPostFilesQuery(editMode?.postId ?? -1, Boolean(editMode));
   const existingFiles = (filesInfo ?? []).filter(({ fileId }) => !fileIdsToDelete.includes(fileId));
 
   const handleEditorChange = (nextContent: string) => {

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import LinearProgress from '@mui/material/LinearProgress';
 import Typography from '@mui/material/Typography';
 import { BookListSearch } from '@api/dto';
 import { useGetExecutiveInfoQuery } from '@api/dutyManageApi';
@@ -24,7 +25,7 @@ const Library = () => {
   const searchType = searchParams.get('searchType') as BookListSearch['searchType'];
   const search = searchParams.get('search') as BookListSearch['search'];
 
-  const { data: bookListData } = useGetBookListQuery({ page, searchType, search });
+  const { data: bookListData, isPlaceholderData } = useGetBookListQuery({ page, searchType, search });
   const { data: borrowedBookListData } = useGetBorrowedBookListQuery({ page: 0, size: MAX_BORROWABLE_BOOKS });
   const { data: executiveInfos } = useGetExecutiveInfoQuery();
   const { mutate: RequestBorrowBook } = useRequestBorrowBookMutation();
@@ -53,7 +54,13 @@ const Library = () => {
           <NavigateProfileButton />
         </div>
       </div>
-      <div className="h-[804px] bg-middleBlack md:h-[402px]">
+      <div className="relative h-[804px] bg-middleBlack md:h-[402px]">
+        {isPlaceholderData && (
+          <LinearProgress
+            aria-label="도서 목록 불러오는 중"
+            sx={{ position: 'absolute', inset: '0 0 auto', height: 2, opacity: 0.6, zIndex: 1 }}
+          />
+        )}
         {bookListData?.content?.length === 0 ? (
           <div className="flex h-full items-center justify-center">
             <Typography>데이터가 없습니다.</Typography>

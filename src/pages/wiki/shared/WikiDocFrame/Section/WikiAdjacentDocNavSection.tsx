@@ -25,7 +25,7 @@ const WikiAdjacentDocNavSection = ({ previousDoc, nextDoc }: WikiAdjacentDocNavS
             <Typography sx={{ fontWeight: 'semibold' }} variant="small">
               이전 문서
             </Typography>
-            <Typography sx={{ fontWeight: 'semibold' }} color="white" className="truncate normal-case">
+            <Typography sx={{ fontWeight: 'semibold', color: 'white' }} className="truncate normal-case">
               {previousDoc.title}
             </Typography>
           </Stack>
@@ -42,7 +42,7 @@ const WikiAdjacentDocNavSection = ({ previousDoc, nextDoc }: WikiAdjacentDocNavS
             <Typography sx={{ fontWeight: 'semibold' }} variant="small">
               다음 문서
             </Typography>
-            <Typography sx={{ fontWeight: 'semibold' }} color="white" className="truncate normal-case">
+            <Typography sx={{ fontWeight: 'semibold', color: 'white' }} className="truncate normal-case">
               {nextDoc.title}
             </Typography>
           </Stack>

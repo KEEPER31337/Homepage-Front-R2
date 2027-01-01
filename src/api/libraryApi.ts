@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { BookInfo, BorrowedBookInfo, BookListSearch, PageAndSize } from './dto';
 
@@ -22,6 +22,7 @@ const useGetBookListQuery = ({ page, size = 6, searchType, search }: BookListSea
   return useQuery<{ content: BookInfo[]; totalElement: number; size: number }>({
     queryKey: libraryKeys.bookList(params),
     queryFn: fetcher,
+    placeholderData: keepPreviousData,
   });
 };
 

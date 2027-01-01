@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Typography } from '@mui/material';
-import { getWikiErrorStatus, useGetWikiDocQuery, useGetWikiRevisionQuery } from '@api/wikiApi';
+import { LinearProgress, Typography } from '@mui/material';
+import { getWikiErrorStatus, useGetWikiViewQuery } from '@api/wikiApi';
 import NotFound from '@pages/NotFound/NotFound';
 import WikiDocFrame from '@pages/wiki/shared/WikiDocFrame/WikiDocFrame';
 import WikiHidden from '@pages/wiki/shared/WikiHidden';
@@ -18,50 +18,41 @@ const WikiViewErrorSection = () => {
   );
 };
 
-const WikiDocView = ({ docId }: { docId: number }) => {
-  const { data: doc, error } = useGetWikiDocQuery({ docId });
-  const errorStatus = getWikiErrorStatus(error);
-
-  if (errorStatus === 404) {
-    return <NotFound from="Wiki" />;
-  }
-
-  if (errorStatus === 403) {
-    return <WikiHidden target="문서" docId={docId} />;
-  }
-
-  if (!doc) {
-    return error ? <WikiViewErrorSection /> : null;
-  }
-
-  return <WikiDocFrame mode="document" view={doc} />;
-};
-
-const WikiRevisionView = ({ docId, revisionNo }: { docId: number; revisionNo: number }) => {
-  const { data: revision, error } = useGetWikiRevisionQuery({ docId, revisionNo });
-  const errorStatus = getWikiErrorStatus(error);
-
-  if (errorStatus === 404) {
-    return <NotFound from="Wiki" />;
-  }
-
-  if (errorStatus === 403) {
-    return <WikiHidden target="리비전" docId={docId} />;
-  }
-
-  if (!revision) {
-    return error ? <WikiViewErrorSection /> : null;
-  }
-
-  return <WikiDocFrame mode="revision" view={revision} />;
-};
-
 const WikiView = () => {
   const { docId, revisionNo } = useParams();
+  const {
+    data: view,
+    error,
+    isPlaceholderData,
+  } = useGetWikiViewQuery({
+    docId: Number(docId),
+    revisionNo: revisionNo === undefined ? undefined : Number(revisionNo),
+  });
+  const errorStatus = getWikiErrorStatus(error);
 
-  if (!revisionNo) return <WikiDocView docId={Number(docId)} />;
+  if (errorStatus === 404) {
+    return <NotFound from="Wiki" />;
+  }
 
-  return <WikiRevisionView docId={Number(docId)} revisionNo={Number(revisionNo)} />;
+  if (errorStatus === 403) {
+    return <WikiHidden target={revisionNo ? '리비전' : '문서'} docId={Number(docId)} />;
+  }
+
+  if (!view) {
+    return error ? <WikiViewErrorSection /> : null;
+  }
+
+  return (
+    <div className="relative">
+      {isPlaceholderData && (
+        <LinearProgress
+          aria-label="위키 문서 불러오는 중"
+          sx={{ position: 'absolute', inset: '0 0 auto', height: 2, opacity: 0.6, zIndex: 1 }}
+        />
+      )}
+      {'tags' in view ? <WikiDocFrame mode="document" view={view} /> : <WikiDocFrame mode="revision" view={view} />}
+    </div>
+  );
 };
 
 export default WikiView;

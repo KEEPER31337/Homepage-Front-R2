@@ -127,12 +127,12 @@ const useGetWikiArchiveQuery = () => {
   });
 };
 
-const useGetWikiDocQuery = ({ docId }: { docId: number }) => {
-  return useQuery<WikiDocument>({
-    queryKey: wikiKeys.doc(docId),
-    queryFn: () => getWikiDoc(docId),
-  });
-};
+const wikiDocOptions = (docId: number) => ({
+  queryKey: wikiKeys.doc(docId),
+  queryFn: () => getWikiDoc(docId),
+});
+
+const useGetWikiDocQuery = ({ docId }: { docId: number }) => useQuery(wikiDocOptions(docId));
 
 const useGetWikiRevisionListQuery = ({ docId, page, size }: WikiRevisionListParams & { docId: number }) => {
   const params = { page, size };
@@ -144,10 +144,18 @@ const useGetWikiRevisionListQuery = ({ docId, page, size }: WikiRevisionListPara
   });
 };
 
-const useGetWikiRevisionQuery = ({ docId, revisionNo }: { docId: number; revisionNo: number }) => {
-  return useQuery<WikiRevision>({
-    queryKey: wikiKeys.revision(docId, revisionNo),
-    queryFn: () => getWikiRevision(docId, revisionNo),
+const useGetWikiViewQuery = ({ docId, revisionNo }: { docId: number; revisionNo?: number }) => {
+  const options =
+    revisionNo === undefined
+      ? wikiDocOptions(docId)
+      : {
+          queryKey: wikiKeys.revision(docId, revisionNo),
+          queryFn: () => getWikiRevision(docId, revisionNo),
+        };
+
+  return useQuery<WikiDocument | WikiRevision>({
+    ...options,
+    placeholderData: keepPreviousData,
   });
 };
 
@@ -225,7 +233,7 @@ export {
   useGetWikiDocListQuery,
   useGetWikiDocQuery,
   useGetWikiRevisionListQuery,
-  useGetWikiRevisionQuery,
+  useGetWikiViewQuery,
   useGetWikiTagDocListQuery,
   useGetWikiTagListQuery,
   useUpdateWikiDocMutation,

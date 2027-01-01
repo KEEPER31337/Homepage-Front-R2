@@ -1,4 +1,4 @@
-import React, { Dispatch, SetStateAction } from 'react';
+import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Typography } from '@mui/material';
@@ -8,7 +8,7 @@ import StandardInput from '@components/Input/StandardInput';
 import ActionModal from '@components/Modal/ActionModal';
 
 interface SecretPostModalProps {
-  setPassword: Dispatch<SetStateAction<string | undefined>>;
+  setPassword: (password: string) => void;
   open: boolean;
 }
 
