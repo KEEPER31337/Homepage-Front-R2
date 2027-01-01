@@ -216,11 +216,15 @@ const useGetEachPostQuery = (postId: number, password?: string) => {
       },
     },
   });
-  const fetcher = () => axios.get(`/posts/${postId}`, { params: { password } }).then(({ data }) => data);
+  const fetcher = async () => {
+    const { data } = await axios.get<PostInfo>(`/posts/${postId}`, { params: { password } });
+    return { postId, post: data };
+  };
 
-  const query = useQuery<PostInfo>({
+  const query = useQuery({
     queryKey: ['post', postId, password],
     queryFn: fetcher,
+    placeholderData: password === undefined ? keepPreviousData : undefined,
     // 재연결 refetch로 error가 비워지면 비밀글 모달이 닫히므로 비활성화
     refetchOnReconnect: false,
   });
@@ -236,7 +240,7 @@ const useGetEachPostQuery = (postId: number, password?: string) => {
   return query;
 };
 
-const useGetPostFilesQuery = (postId: number, fileOpen: boolean, _password?: string) => {
+const useGetPostFilesQuery = (postId: number, fileOpen: boolean) => {
   const fetcher = () => axios.get(`/posts/${postId}/files`).then(({ data }) => data);
 
   return useQuery<FileInfo[]>({ queryKey: ['files', postId], queryFn: fetcher, enabled: fileOpen });

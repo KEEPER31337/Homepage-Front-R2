@@ -15,10 +15,9 @@ import ActionModal from '@components/Modal/ActionModal';
 interface BannerSectionProps {
   postId: number;
   post: PostInfo;
-  password?: string;
 }
 
-const BannerSection = ({ postId, post, password }: BannerSectionProps) => {
+const BannerSection = ({ postId, post }: BannerSectionProps) => {
   const [warningDeleteModalopen, setWarningDeleteModalopen] = useState(false);
   const formattedRegisterTime = DateTime.fromFormat(post.registerTime, 'yyyy-MM-dd HH:mm:ss').toFormat('yyyy-MM-dd');
 
@@ -27,7 +26,7 @@ const BannerSection = ({ postId, post, password }: BannerSectionProps) => {
   const { checkIsMyId } = useCheckAuth();
 
   const handleEditPostClick = () => {
-    navigate(`/board/write/${post.categoryName}`, { state: { postId, post, password } });
+    navigate(`/board/write/${post.categoryName}`, { state: { postId, post } });
   };
 
   const handleDeletePostClick = () => {
